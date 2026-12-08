@@ -1,0 +1,96 @@
+{
+  "projectType": "webapp",
+  "assertions": [
+    {
+      "name": "typescript-check",
+      "kind": "process",
+      "command": "npx",
+      "args": ["tsc", "--noEmit"],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": ["test"],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "lint-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "lint"],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "production-build",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "build"],
+      "env": {
+        "MONGODB_URI": "mongodb://127.0.0.1:27017/petcare"
+      },
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 600
+    },
+    {
+      "name": "homepage-serves",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", "3176"],
+      "env": {
+        "MONGODB_URI": "mongodb://127.0.0.1:27017/petcare"
+      },
+      "url": "http://127.0.0.1:3176/",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "swagger-ui-serves",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", "3176"],
+      "env": {
+        "MONGODB_URI": "mongodb://127.0.0.1:27017/petcare"
+      },
+      "url": "http://127.0.0.1:3176/api-docs",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "private-pets-api-requires-session",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", "3176"],
+      "env": {
+        "MONGODB_URI": "mongodb://127.0.0.1:27017/petcare"
+      },
+      "url": "http://127.0.0.1:3176/api/pets",
+      "verificationMethod": "http-status",
+      "expected": "401",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "openapi-spec-serves",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", "3176"],
+      "env": {
+        "MONGODB_URI": "mongodb://127.0.0.1:27017/petcare"
+      },
+      "url": "http://127.0.0.1:3176/openapi.json",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    }
+  ]
+}
