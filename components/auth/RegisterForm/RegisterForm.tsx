@@ -1,7 +1,5 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import AuthCard from "@/components/auth/AuthCard/AuthCard";
 import AuthDivider from "@/components/auth/AuthDivider/AuthDivider";
 import PasswordField from "@/components/auth/PasswordField/PasswordField";
@@ -9,6 +7,7 @@ import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import Input from "@/components/ui/Input";
 import Mail from "@/components/icons/mail";
+import { useRegisterForm } from "./useRegisterForm";
 
 /**
  * Formulario de Register (docs/auth-reference §6.2).
@@ -19,76 +18,34 @@ import Mail from "@/components/icons/mail";
  * token en el cliente. Tras un `201`, navega a `/dashboard`.
  */
 export default function RegisterForm() {
-  const router = useRouter();
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [accepted, setAccepted] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    // Evita peticiones simultáneas mientras el registro está en progreso.
-    if (loading) return;
-
-    setFormError(null);
-
-    if (password !== confirmPassword) {
-      setFormError("Las contraseñas no coinciden.");
-      return;
-    }
-
-    if (!accepted) {
-      setFormError(
-        "Debes aceptar los Términos y Condiciones y la Política de Privacidad."
-      );
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: fullName.trim(),
-          email: email.trim(),
-          password,
-        }),
-      });
-
-      if (!response.ok) {
-        // 400/409/500 devuelven mensajes seguros para el usuario.
-        const body = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-
-        setLoading(false);
-        setFormError(
-          body?.error ?? "No se pudo crear la cuenta. Inténtalo de nuevo."
-        );
-        return;
-      }
-
-      // Se mantiene el loading hasta que la navegación desmonta la pantalla.
-      router.replace("/dashboard");
-      router.refresh();
-    } catch {
-      setLoading(false);
-      setFormError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
-    }
-  };
+  const {
+    fullName,
+    email,
+    password,
+    confirmPassword,
+    accepted,
+    errors,
+    formError,
+    loading,
+    handleFullNameChange,
+    handleEmailChange,
+    handlePasswordChange,
+    handleConfirmPasswordChange,
+    handleAcceptedChange,
+    handleSubmit,
+  } = useRegisterForm();
 
   return (
     <AuthCard
       title="Crear Cuenta"
       description="Empieza a cuidar de quien más quieres."
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-busy={loading || undefined}
+        className="flex flex-col gap-5"
+      >
         {/* Campos, en el orden documentado. */}
         <div className="flex flex-col gap-5">
           <Input
@@ -96,11 +53,11 @@ export default function RegisterForm() {
             name="name"
             autoComplete="name"
             value={fullName}
-            onChange={(value) => {
-              setFullName(value);
-              setFormError(null);
-            }}
+            onChange={handleFullNameChange}
             placeholder="Ingresa tu nombre completo"
+            error={errors.fullName}
+            required
+            maxLength={80}
             disabled={loading}
           />
           <Input
@@ -109,12 +66,12 @@ export default function RegisterForm() {
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(value) => {
-              setEmail(value);
-              setFormError(null);
-            }}
+            onChange={handleEmailChange}
             startIcon={<Mail />}
             placeholder="correo@ejemplo.com"
+            error={errors.email}
+            required
+            maxLength={254}
             disabled={loading}
           />
           <PasswordField
@@ -122,11 +79,11 @@ export default function RegisterForm() {
             name="password"
             autoComplete="new-password"
             value={password}
-            onChange={(value) => {
-              setPassword(value);
-              setFormError(null);
-            }}
+            onChange={handlePasswordChange}
             placeholder="Ingresa tu contraseña"
+            error={errors.password}
+            required
+            maxLength={72}
             disabled={loading}
           />
           <PasswordField
@@ -134,11 +91,11 @@ export default function RegisterForm() {
             name="confirm-password"
             autoComplete="new-password"
             value={confirmPassword}
-            onChange={(value) => {
-              setConfirmPassword(value);
-              setFormError(null);
-            }}
+            onChange={handleConfirmPasswordChange}
             placeholder="Ingresa tu contraseña"
+            error={errors.confirmPassword}
+            required
+            maxLength={72}
             disabled={loading}
           />
         </div>
@@ -146,10 +103,7 @@ export default function RegisterForm() {
         {/* Aceptación de términos y privacidad. */}
         <Checkbox
           checked={accepted}
-          onChange={(checked) => {
-            setAccepted(checked);
-            setFormError(null);
-          }}
+          onChange={handleAcceptedChange}
           disabled={loading}
         >
           Acepto los{" "}

@@ -400,6 +400,13 @@ AppLayout + páginas privadas
 - La sesión no se duplica en `localStorage`, `sessionStorage` ni un estado global: la cookie HTTP-only es la fuente de verdad.
 - Con `cacheComponents`, `getCurrentUser()` usa `connection()` y el área privada se marca con `instant = false`: la sesión bloquea el render antes de `children`, así que ninguna página privada se serializa sin usuario. Login y register resuelven su comprobación dentro de un `<Suspense>`.
 
+### Hooks de los formularios de autenticación
+
+- `components/auth/useAuthSubmission.ts` comparte el estado de envío, los errores de API y la navegación posterior a un `200`/`201`; no guarda usuario ni token, ya que la sesión viaja en la cookie HTTP-only.
+- `components/auth/LoginForm/useLoginForm.ts` mantiene los valores y errores del Login, reutiliza `loginValidation.ts` y envía `POST /api/auth/login`.
+- `components/auth/RegisterForm/useRegisterForm.ts` mantiene los campos del Register, valida coincidencia de contraseñas y aceptación de términos, y envía `POST /api/auth/register`.
+- `LoginForm` y `RegisterForm` conservan la presentación y delegan su estado e interacción a estos hooks.
+
 ## 9. Imágenes (Cloudinary)
 
 Las fotos de mascotas viven en Cloudinary; MongoDB solo guarda la URL en `pets.photoUrl`. La subida se integra en `AddPetModal` y solo cubre mascotas (no proveedores, servicios ni galerías).
@@ -437,4 +444,5 @@ Los Route Handlers delegan la consulta en los repositorios existentes (`findActi
 - `public/openapi.json` es el contrato OpenAPI 3.1.0 de los Route Handlers existentes y se sirve en `/openapi.json`.
 - `app/api-docs/page.tsx` muestra Swagger UI en `/api-docs`; `components/api-docs/SwaggerApiExplorer.tsx` contiene el cliente interactivo.
 - Las rutas privadas se documentan con autenticación por cookie `petcare_session`. La cookie HTTP-only se obtiene al iniciar sesión o registrarse desde la misma instancia; Swagger UI no recibe ni expone el token como dato de aplicación.
+- No existe un handler `PUT` en la API actual: las modificaciones parciales usan `PATCH`, y `DELETE /api/pets/{id}` realiza borrado lógico. Swagger refleja los métodos implementados, sin anunciar rutas inexistentes.
 - Al cambiar o agregar un Route Handler, actualizar la especificación y mantener sus schemas, errores, seguridad y respuestas alineados con las validaciones y serializadores de `app/api/`.

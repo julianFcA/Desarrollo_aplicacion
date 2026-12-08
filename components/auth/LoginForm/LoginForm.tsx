@@ -1,7 +1,5 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import AuthCard from "@/components/auth/AuthCard/AuthCard";
 import AuthDivider from "@/components/auth/AuthDivider/AuthDivider";
 import PasswordField from "@/components/auth/PasswordField/PasswordField";
@@ -9,10 +7,7 @@ import Button from "@/components/ui/Button";
 import Checkbox from "@/components/ui/Checkbox";
 import Input from "@/components/ui/Input";
 import Mail from "@/components/icons/mail";
-import {
-  validateLoginFields,
-  type LoginFieldErrors,
-} from "./loginValidation";
+import { useLoginForm } from "./useLoginForm";
 
 /**
  * Formulario de Login (docs/auth-reference §5.2).
@@ -22,75 +17,18 @@ import {
  * en el cliente. Tras un `200`, navega a `/dashboard`.
  */
 export default function LoginForm() {
-  const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
-  const [errors, setErrors] = useState<LoginFieldErrors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  /** Al corregir un valor desaparece su error y el error general. */
-  const handleEmailChange = (value: string) => {
-    setEmail(value);
-    setErrors((current) => (current.email ? { ...current, email: undefined } : current));
-    setFormError(null);
-  };
-
-  const handlePasswordChange = (value: string) => {
-    setPassword(value);
-    setErrors((current) =>
-      current.password ? { ...current, password: undefined } : current,
-    );
-    setFormError(null);
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    // Evita peticiones simultáneas mientras el login está en progreso.
-    if (loading) return;
-
-    const nextErrors = validateLoginFields({ email, password });
-    setErrors(nextErrors);
-    setFormError(null);
-
-    if (nextErrors.email || nextErrors.password) return;
-
-    setLoading(true);
-
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim(),
-          password,
-          remember,
-        }),
-      });
-
-      if (!response.ok) {
-        // 400/401/500 devuelven mensajes seguros para el usuario.
-        const body = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-
-        setLoading(false);
-        setFormError(
-          body?.error ?? "No se pudo iniciar sesión. Inténtalo de nuevo."
-        );
-        return;
-      }
-
-      // Se mantiene el loading hasta que la navegación desmonta la pantalla.
-      router.replace("/dashboard");
-      router.refresh();
-    } catch {
-      setLoading(false);
-      setFormError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
-    }
-  };
+  const {
+    email,
+    password,
+    remember,
+    errors,
+    formError,
+    loading,
+    setRemember,
+    handleEmailChange,
+    handlePasswordChange,
+    handleSubmit,
+  } = useLoginForm();
 
   return (
     <AuthCard
@@ -116,6 +54,7 @@ export default function LoginForm() {
             placeholder="correo@ejemplo.com"
             error={errors.email}
             required
+            maxLength={254}
             disabled={loading}
           />
           <PasswordField
