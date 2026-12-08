@@ -5,9 +5,6 @@
  * No autentica nada: la credencial real la valida `POST /api/auth/login`.
  */
 
-/** Longitud mínima de contraseña del proyecto (validación local del login). */
-export const PASSWORD_MIN_LENGTH = 8;
-
 export interface LoginFieldErrors {
   email?: string;
   password?: string;
@@ -37,8 +34,6 @@ export function validateLoginFields({
 
   if (!password) {
     errors.password = "La contraseña es obligatoria.";
-  } else if (password.length < PASSWORD_MIN_LENGTH) {
-    errors.password = "La contraseña no es válida.";
   }
 
   return errors;

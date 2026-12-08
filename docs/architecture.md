@@ -358,11 +358,11 @@ Estado compartido entre secciones (p. ej. categoría seleccionada desde Categori
 
 - El copy de las secciones vive **dentro de cada componente de sección** (landing page estática de una sola página). Si un listado se repite o crece (categorías, servicios, testimonios), extraer a un array local tipado dentro del archivo de la sección (p. ej. `const SERVICES: Service[] = [...]`).
 - No crear capa de datos adicional: el catálogo de `/services` lee las ofertas reales (`GET /api/service-offerings`, MongoDB) con `lib/service-requests-api.ts`, igual que el formulario de solicitudes.
-- Las mascotas son datos del usuario y viven en MongoDB detrás de `/api/pets`: `lib/pets.ts` es el modelo `Pet` del cliente, `lib/pets-api.ts` el cliente HTTP y `lib/use-pets.ts` la única fuente reactiva. Las solicitudes del formulario siguen en `localStorage`. `data/pets.json` queda como semilla histórica sin uso.
+- Las mascotas son datos del usuario y viven en MongoDB detrás de `/api/pets`: `lib/pets.ts` es el modelo `Pet` del cliente, `lib/pets-api.ts` el cliente HTTP y `lib/use-pets.ts` la única fuente reactiva. Las solicitudes se crean y consultan en MongoDB mediante `/api/service-requests`; no se usa `localStorage` como fuente de esas solicitudes. `data/pets.json` queda como semilla histórica sin uso.
 
 ## 6. Restricciones
 
-- No instalar dependencias adicionales sin justificar necesidad (actualmente solo `next`, `react`, `react-dom`).
+- No instalar dependencias adicionales sin justificar necesidad. Las dependencias actuales y su función se documentan en §12.
 - No modificar `next.config.ts`, `tsconfig.json`, `eslint.config.mjs` sin razón técnica documentada.
 - No modificar el archivo de Figma (solo lectura).
 - Fuentes: únicamente DM Sans vía `next/font/google` (reemplaza a Geist del template en `layout.tsx`).
@@ -443,3 +443,30 @@ Los Route Handlers delegan la consulta en los repositorios existentes (`findActi
 - Las rutas privadas se documentan con autenticación por cookie `petcare_session`. La cookie HTTP-only se obtiene al iniciar sesión o registrarse desde la misma instancia; Swagger UI no recibe ni expone el token como dato de aplicación.
 - No existe un handler `PUT` en la API actual: las modificaciones parciales usan `PATCH`, y `DELETE /api/pets/{id}` realiza borrado lógico. Swagger refleja los métodos implementados, sin anunciar rutas inexistentes.
 - Al cambiar o agregar un Route Handler, actualizar la especificación y mantener sus schemas, errores, seguridad y respuestas alineados con las validaciones y serializadores de `app/api/`.
+
+## 12. Integración Front-End/Back-End y dependencias
+
+La aplicación es un monolito Next.js: el frontend vive en `app/` y `components/`; el backend HTTP usa Route Handlers en `app/api/`. No requiere un servidor API separado. Las pantallas cliente usan los clientes tipados de `lib/` o el flujo de autenticación; los Route Handlers validan la entrada y delegan persistencia en `lib/repositories/`.
+
+| Flujo | Front-End / cliente | API y dependencias de servidor |
+|---|---|---|
+| Autenticación | `LoginForm` y `RegisterForm` → `useAuthSubmission` | `POST /api/auth/login`, `POST /api/auth/register` y `POST /api/auth/logout`; repositorio de usuarios/sesiones y MongoDB. `bcryptjs` verifica y genera hashes de contraseñas. La sesión se mantiene en cookie HTTP-only. |
+| Mascotas | `MyPetsView`, `AddPetModal`, Dashboard → `lib/pets-api.ts` y `lib/use-pets.ts` | `GET/POST /api/pets`, `GET/PATCH/DELETE /api/pets/[id]`; repositorio de mascotas y MongoDB. `DELETE` es lógico. |
+| Catálogo | `ServicesExplorer`, formulario e historial → `lib/service-requests-api.ts` | `GET /api/service-offerings`, `GET /api/services`, `GET /api/providers`; repositorios de ofertas, servicios y proveedores en MongoDB. |
+| Solicitudes | `RequestServiceView`, `RequestsView`, `RequestDetailView` → `lib/service-requests-api.ts` | `GET/POST /api/service-requests`, `GET/PATCH /api/service-requests/[id]`; validación de referencias, propietario y transición de estado, con persistencia en MongoDB. El API devuelve el mismo DTO `ServiceRequest` en creación, lectura y actualización (`id`, no `_id`). |
+| Fotos de mascotas | `AddPetModal` → `lib/pet-image-upload.ts` | `POST /api/uploads/signature` firma en servidor; el navegador carga la imagen directamente a Cloudinary. `cloudinary` y `CLOUDINARY_URL` solo se usan en servidor. |
+
+### Dependencias instaladas
+
+| Paquete | Uso |
+|---|---|
+| `next`, `react`, `react-dom` | App Router, Route Handlers y componentes React. |
+| `mongodb` | Driver de MongoDB usado por la conexión y los repositorios del backend. |
+| `bcryptjs` | Hash y verificación de contraseñas en autenticación. |
+| `cloudinary` | Generación server-side de firmas para cargas de imágenes. |
+| `tailwindcss`, `@tailwindcss/turbopack` | Tailwind CSS 4 y su integración de desarrollo con Turbopack. |
+| `tailwind-merge` | Combinación de clases Tailwind en `lib/cn.ts`. |
+| `swagger-ui-react`, `@types/swagger-ui-react` | Consola interactiva de OpenAPI en `/api-docs` y sus tipos TypeScript. |
+| `typescript`, `eslint`, `eslint-config-next`, `@types/node`, `@types/react`, `@types/react-dom` | Tipado y validación de desarrollo. |
+
+La configuración local debe proporcionar `MONGODB_URI` para persistencia y `CLOUDINARY_URL` para carga de imágenes; ambas son variables de servidor y no deben versionarse. No se agregaron dependencias para estos cambios: se reutilizaron los paquetes y adaptadores HTTP existentes.

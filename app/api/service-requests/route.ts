@@ -139,7 +139,10 @@ export async function POST(request: Request) {
       status: "pending",
     });
 
-    return NextResponse.json(serviceRequest, { status: 201 });
+    return NextResponse.json(
+      toServiceRequestResponse(serviceRequest),
+      { status: 201 }
+    );
   } catch (error) {
     console.error("POST /api/service-requests", error);
 

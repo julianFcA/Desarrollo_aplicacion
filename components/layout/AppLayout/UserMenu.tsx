@@ -57,6 +57,7 @@ export default function UserMenu({ user }: { user: PublicUser }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -87,11 +88,30 @@ export default function UserMenu({ user }: { user: PublicUser }) {
     if (loggingOut) return;
 
     setLoggingOut(true);
+    setLogoutError(null);
 
     try {
       const response = await fetch("/api/auth/logout", { method: "POST" });
 
       if (!response.ok) {
+        let message = "No se pudo cerrar la sesión. Inténtalo de nuevo.";
+
+        try {
+          const body: unknown = await response.json();
+
+          if (
+            typeof body === "object" &&
+            body !== null &&
+            "error" in body &&
+            typeof body.error === "string"
+          ) {
+            message = body.error;
+          }
+        } catch {
+          // Mantener el mensaje genérico si el servidor no devuelve JSON.
+        }
+
+        setLogoutError(message);
         setLoggingOut(false);
         return;
       }
@@ -100,6 +120,7 @@ export default function UserMenu({ user }: { user: PublicUser }) {
       router.replace("/login");
       router.refresh();
     } catch {
+      setLogoutError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
       setLoggingOut(false);
     }
   }
@@ -115,6 +136,15 @@ export default function UserMenu({ user }: { user: PublicUser }) {
           <p className="truncate px-2.5 py-1.5 text-note text-secondary">
             {user.email}
           </p>
+
+          {logoutError ? (
+            <p
+              role="alert"
+              className="px-2.5 py-1.5 text-note text-accent-strong"
+            >
+              {logoutError}
+            </p>
+          ) : null}
 
           <button
             type="button"
