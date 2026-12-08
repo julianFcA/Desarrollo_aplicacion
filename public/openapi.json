@@ -1,0 +1,802 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PetCare API",
+    "version": "1.0.0",
+    "description": "Contrato HTTP de las API de PetCare. Las rutas privadas usan la cookie de sesión HTTP-only `petcare_session`; inicia sesión desde la aplicación para probarlas desde Swagger UI."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Origen actual de PetCare"
+    }
+  ],
+  "tags": [
+    { "name": "Autenticación" },
+    { "name": "Mascotas" },
+    { "name": "Catálogo" },
+    { "name": "Solicitudes" },
+    { "name": "Cargas" }
+  ],
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Crear una cuenta e iniciar sesión",
+        "operationId": "register",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegistrationInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cuenta creada; la sesión se establece en una cookie HTTP-only.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Iniciar sesión",
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginInput" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión iniciada; la cookie HTTP-only se establece en la respuesta.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Cerrar la sesión actual",
+        "operationId": "logout",
+        "description": "Es idempotente: también responde correctamente si no existe una sesión activa.",
+        "responses": {
+          "204": { "description": "Sesión cerrada y cookie eliminada." },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/pets": {
+      "get": {
+        "tags": ["Mascotas"],
+        "summary": "Listar las mascotas del usuario",
+        "operationId": "listPets",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Mascotas activas pertenecientes al usuario autenticado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Pet" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "post": {
+        "tags": ["Mascotas"],
+        "summary": "Registrar una mascota",
+        "operationId": "createPet",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NewPet" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mascota creada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Pet" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/pets/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/ObjectId" }],
+      "get": {
+        "tags": ["Mascotas"],
+        "summary": "Obtener una mascota",
+        "operationId": "getPet",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Mascota activa del usuario autenticado.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Pet" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "patch": {
+        "tags": ["Mascotas"],
+        "summary": "Actualizar una mascota",
+        "operationId": "updatePet",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PetUpdate" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mascota actualizada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Pet" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "delete": {
+        "tags": ["Mascotas"],
+        "summary": "Desactivar una mascota",
+        "operationId": "deletePet",
+        "description": "Realiza un borrado lógico; no elimina físicamente el documento.",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Mascota desactivada.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Message" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/services": {
+      "get": {
+        "tags": ["Catálogo"],
+        "summary": "Listar servicios activos",
+        "operationId": "listServices",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Servicios disponibles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["services"],
+                  "properties": {
+                    "services": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Service" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/providers": {
+      "get": {
+        "tags": ["Catálogo"],
+        "summary": "Listar proveedores para un servicio",
+        "operationId": "listProviders",
+        "security": [{ "sessionCookie": [] }],
+        "parameters": [
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": true,
+            "description": "ObjectId del servicio.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{24}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proveedores activos que ofrecen el servicio; puede ser una lista vacía.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["providers"],
+                  "properties": {
+                    "providers": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Provider" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/service-offerings": {
+      "get": {
+        "tags": ["Catálogo"],
+        "summary": "Listar ofertas de servicios",
+        "operationId": "listServiceOfferings",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Ofertas activas con su servicio y proveedor asociados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["offerings"],
+                  "properties": {
+                    "offerings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ServiceOffering"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/service-requests": {
+      "get": {
+        "tags": ["Solicitudes"],
+        "summary": "Listar las solicitudes del usuario",
+        "operationId": "listServiceRequests",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Solicitudes del usuario autenticado; responde una lista vacía si no hay resultados.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceRequest"
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "post": {
+        "tags": ["Solicitudes"],
+        "summary": "Crear una solicitud de servicio",
+        "operationId": "createServiceRequest",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewServiceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Solicitud creada con estado `pending`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRequestDocument"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/service-requests/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/ObjectId" }],
+      "get": {
+        "tags": ["Solicitudes"],
+        "summary": "Obtener una solicitud",
+        "operationId": "getServiceRequest",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Solicitud perteneciente al usuario autenticado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRequest"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "patch": {
+        "tags": ["Solicitudes"],
+        "summary": "Actualizar una solicitud",
+        "operationId": "updateServiceRequest",
+        "description": "Las transiciones de estado dependen del estado actual. `scheduledAt` solo se puede modificar en estado `pending`; `notes`, en `pending` o `confirmed`. Enviar `null` limpia `scheduledAt` o `notes`.",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceRequestUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Solicitud actualizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRequest"
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/uploads/signature": {
+      "post": {
+        "tags": ["Cargas"],
+        "summary": "Obtener firma para subir una imagen de mascota",
+        "operationId": "getPetImageUploadSignature",
+        "description": "Devuelve parámetros para una carga firmada directa a Cloudinary. El API Secret y `CLOUDINARY_URL` nunca se exponen.",
+        "security": [{ "sessionCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Parámetros de carga firmada; la respuesta no se almacena en caché.",
+            "headers": {
+              "Cache-Control": {
+                "schema": { "type": "string", "example": "no-store" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadSignature"
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "$ref": "#/components/responses/Unavailable" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "petcare_session",
+        "description": "Cookie HTTP-only establecida por `POST /api/auth/login` o `POST /api/auth/register`. Inicia sesión en la misma instancia para que el navegador envíe la cookie automáticamente."
+      }
+    },
+    "parameters": {
+      "ObjectId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "ObjectId de MongoDB de 24 caracteres hexadecimales.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{24}$"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Solicitud inválida o datos que no cumplen las reglas de validación.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No hay una sesión válida o las credenciales no son correctas.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "El recurso no existe o no pertenece al usuario autenticado.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Conflicto con el estado del recurso o con el catálogo.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "La carga de imágenes no está configurada actualmente.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Error inesperado del servidor.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string" }
+        }
+      },
+      "PublicUser": {
+        "type": "object",
+        "required": ["id", "name", "email", "role"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "role": { "type": "string", "enum": ["owner"] },
+          "phone": { "type": "string" },
+          "avatarUrl": { "type": "string", "format": "uri" }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "required": ["user"],
+        "properties": {
+          "user": { "$ref": "#/components/schemas/PublicUser" }
+        }
+      },
+      "RegistrationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "email", "password"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+          "email": { "type": "string", "format": "email", "maxLength": 254 },
+          "password": { "type": "string", "minLength": 8, "maxLength": 72 }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "maxLength": 254 },
+          "password": { "type": "string", "minLength": 1 },
+          "remember": {
+            "type": "boolean",
+            "default": false,
+            "description": "Si es `true`, solicita una sesión persistente."
+          }
+        }
+      },
+      "NewPet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "species"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "species": { "type": "string", "enum": ["dog", "cat", "other"] },
+          "breed": { "type": "string" },
+          "birthDate": { "type": "string", "format": "date-time" },
+          "gender": { "type": "string", "enum": ["male", "female"] },
+          "weight": { "type": "number" },
+          "photoUrl": { "type": "string" }
+        }
+      },
+      "PetUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "species": { "type": "string", "enum": ["dog", "cat", "other"] },
+          "breed": { "type": "string" },
+          "birthDate": { "type": "string", "format": "date-time" },
+          "gender": { "type": "string", "enum": ["male", "female"] },
+          "weight": { "type": "number" },
+          "photoUrl": { "type": "string" }
+        }
+      },
+      "Pet": {
+        "type": "object",
+        "description": "Documento de mascota serializado por JSON; los identificadores y las fechas se representan como texto.",
+        "required": [
+          "_id",
+          "ownerId",
+          "name",
+          "species",
+          "active",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "_id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "ownerId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "name": { "type": "string" },
+          "species": { "type": "string", "enum": ["dog", "cat", "other"] },
+          "breed": { "type": "string" },
+          "birthDate": { "type": "string", "format": "date-time" },
+          "gender": { "type": "string", "enum": ["male", "female"] },
+          "weight": { "type": "number" },
+          "photoUrl": { "type": "string" },
+          "active": { "type": "boolean" },
+          "deletedAt": { "type": "string", "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Service": {
+        "type": "object",
+        "required": ["id", "name", "description", "category"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "category": { "type": "string" },
+          "imageUrl": { "type": "string" },
+          "durationMinutes": { "type": "number" },
+          "price": { "type": "number" }
+        }
+      },
+      "Provider": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "name": { "type": "string" },
+          "businessName": { "type": "string" },
+          "description": { "type": "string" },
+          "phone": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "address": { "type": "string" },
+          "city": { "type": "string" },
+          "imageUrl": { "type": "string" },
+          "rating": { "type": "number" },
+          "reviewCount": { "type": "number" }
+        }
+      },
+      "ServiceOfferingProvider": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "name": { "type": "string" },
+          "businessName": { "type": "string" },
+          "address": { "type": "string" },
+          "city": { "type": "string" },
+          "imageUrl": { "type": "string" },
+          "rating": { "type": "number" },
+          "reviewCount": { "type": "number" }
+        }
+      },
+      "ServiceOffering": {
+        "type": "object",
+        "required": ["id", "service", "provider"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "service": { "$ref": "#/components/schemas/Service" },
+          "provider": {
+            "$ref": "#/components/schemas/ServiceOfferingProvider"
+          }
+        }
+      },
+      "NewServiceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["petId", "serviceId", "providerId"],
+        "properties": {
+          "petId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "serviceId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "providerId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "scheduledAt": { "type": "string", "format": "date-time" },
+          "notes": { "type": "string", "minLength": 1 }
+        }
+      },
+      "ServiceRequestUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["pending", "confirmed", "completed", "cancelled"]
+          },
+          "scheduledAt": {
+            "oneOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "notes": {
+            "oneOf": [
+              { "type": "string", "minLength": 1 },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "ServiceRequest": {
+        "type": "object",
+        "required": [
+          "id",
+          "userId",
+          "petId",
+          "serviceId",
+          "providerId",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "userId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "petId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "serviceId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "providerId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "confirmed", "completed", "cancelled"]
+          },
+          "scheduledAt": { "type": "string", "format": "date-time" },
+          "notes": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ServiceRequestDocument": {
+        "type": "object",
+        "description": "Documento serializado que devuelve la creación; las rutas GET devuelven el DTO `ServiceRequest`.",
+        "required": [
+          "_id",
+          "userId",
+          "petId",
+          "serviceId",
+          "providerId",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "_id": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "userId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "petId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "serviceId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "providerId": { "type": "string", "pattern": "^[0-9a-fA-F]{24}$" },
+          "status": { "type": "string", "enum": ["pending"] },
+          "scheduledAt": { "type": "string", "format": "date-time" },
+          "notes": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "UploadSignature": {
+        "type": "object",
+        "required": ["cloudName", "apiKey", "timestamp", "signature", "folder"],
+        "properties": {
+          "cloudName": { "type": "string" },
+          "apiKey": { "type": "string" },
+          "timestamp": { "type": "integer" },
+          "signature": { "type": "string" },
+          "folder": { "type": "string", "example": "petcare/pets" }
+        }
+      }
+    }
+  }
+}

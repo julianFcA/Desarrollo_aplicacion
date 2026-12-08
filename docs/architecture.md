@@ -20,8 +20,12 @@ analisis_dise-o_sistema_2026/
 │   │   └── services/
 │   │       └── page.tsx      # /services: SOLO composición del catálogo de servicios
 │   ├── globals.css           # Tailwind v4: @import "tailwindcss" + @theme con tokens
+│   ├── api-docs/
+│   │   └── page.tsx          # /api-docs: Swagger UI para la especificación OpenAPI
 │   └── favicon.ico
 ├── components/
+│   ├── api-docs/
+│   │   └── SwaggerApiExplorer.tsx # Cliente interactivo de Swagger UI
 │   ├── ui/                   # Primitivas reutilizables del design system (desde el UI Kit)
 │   │   ├── Button.tsx        # type: default|secondary|terciary|delete · state: default|focused|disabled|loading · showLeftIcon/showRightIcon/showText/label
 │   │   ├── Badge.tsx         # type: success|pending|canceled|review|disabled (+ showIndicator)
@@ -108,6 +112,7 @@ analisis_dise-o_sistema_2026/
 │   │   └── FooterSection.tsx
 │   └── icons/                # Iconos SVG descargados de Figma (heart.tsx, map-pin.tsx, …)
 ├── public/
+│   ├── openapi.json          # Especificación OpenAPI servida en /openapi.json
 │   ├── illustrations/hero/   # SVGs que componen la ilustración del Hero (atmosphere, woman, man, …)
 │   └── images/               # Raster: fotos de servicios, "Sobre Nosotros" y mascotas (`pets/`)
 ├── data/
@@ -426,3 +431,10 @@ Estos endpoints de solo lectura están protegidos por la sesión HTTP-only (`req
 | `GET /api/providers?serviceId=<ObjectId>` | `{ providers: ProviderResponse[] }` | `serviceId` es obligatorio y debe ser un ObjectId válido (`400` si falta o es inválido). Solo devuelve proveedores activos relacionados mediante `providerServices.active` con un servicio activo. Un servicio válido sin proveedores responde `200` con `providers: []`. DTO: `id`, `name`, `businessName?`, `description`, `phone?`, `email?`, `address?`, `city?`, `imageUrl?`, `rating?`, `reviewCount?`; no expone campos internos. |
 
 Los Route Handlers delegan la consulta en los repositorios existentes (`findActiveServiceOfferings()`, `findActiveServices()` y `findActiveProvidersByServiceId()`) y usan serialización explícita (`app/api/service-offerings/serialization.ts`, `app/api/services/serialization.ts` y `app/api/providers/serialization.ts`). No acceden directamente a MongoDB. Los consumen `/services` (ofertas del catálogo), `/services/[serviceId]` (detalle vía repositorios + DTO de las APIs), `/services/request` (preselección y selección manual), `/requests` y `/requests/[id]`, junto con `GET /api/pets` y `POST /api/service-requests`; `data/services.json` y `localStorage` quedaron fuera del flujo de creación.
+
+## 11. Documentación interactiva de API (OpenAPI + Swagger)
+
+- `public/openapi.json` es el contrato OpenAPI 3.1.0 de los Route Handlers existentes y se sirve en `/openapi.json`.
+- `app/api-docs/page.tsx` muestra Swagger UI en `/api-docs`; `components/api-docs/SwaggerApiExplorer.tsx` contiene el cliente interactivo.
+- Las rutas privadas se documentan con autenticación por cookie `petcare_session`. La cookie HTTP-only se obtiene al iniciar sesión o registrarse desde la misma instancia; Swagger UI no recibe ni expone el token como dato de aplicación.
+- Al cambiar o agregar un Route Handler, actualizar la especificación y mantener sus schemas, errores, seguridad y respuestas alineados con las validaciones y serializadores de `app/api/`.
