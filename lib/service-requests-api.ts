@@ -8,6 +8,12 @@
  * respuestas se normalizan a DTOs con `id`, nunca con `_id`.
  */
 
+import {
+  apiClient,
+  getHttpErrorDetails,
+  isHttpRequestCancelled,
+} from "@/lib/http-client";
+
 export interface ServiceCatalogItem {
   id: string;
   name: string;
@@ -96,8 +102,6 @@ export class ServiceRequestsApiError extends Error {
   }
 }
 
-const JSON_HEADERS = { "Content-Type": "application/json" } as const;
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -142,46 +146,50 @@ function errorMessageForStatus(
   return serverMessage ?? "No pudimos completar la operación. Inténtalo de nuevo.";
 }
 
-async function parseError(response: Response): Promise<ServiceRequestsApiError> {
-  let serverMessage: string | null = null;
+function parseError(error: unknown): ServiceRequestsApiError {
+  if (isHttpRequestCancelled(error)) throw error;
 
-  try {
-    const data: unknown = await response.json();
-
-    if (isRecord(data) && typeof data.error === "string") {
-      serverMessage = data.error;
-    }
-  } catch {
-    /* La respuesta no era JSON: se usa el mensaje por estado. */
-  }
+  const { status, data } = getHttpErrorDetails(error);
+  const serverMessage =
+    isRecord(data) && typeof data.error === "string" ? data.error : null;
 
   return new ServiceRequestsApiError(
-    errorMessageForStatus(response.status, serverMessage),
-    response.status
+    errorMessageForStatus(status, serverMessage),
+    status
   );
 }
 
 async function requestJson(
   path: string,
-  init?: RequestInit
-): Promise<unknown> {
-  let response: Response;
-
-  try {
-    response = await fetch(path, init);
-  } catch {
-    throw new ServiceRequestsApiError(
-      "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
-      0
-    );
+  init?: {
+    method?: "GET" | "POST" | "PATCH";
+    data?: unknown;
+    signal?: AbortSignal;
   }
-
-  if (!response.ok) throw await parseError(response);
-
+): Promise<unknown> {
   try {
-    return await response.json();
-  } catch {
-    return null;
+    const response = await apiClient.request<unknown>({
+      url: path,
+      method: init?.method ?? "GET",
+      data: init?.data,
+      signal: init?.signal,
+      headers: { "Cache-Control": "no-store" },
+    });
+
+    return response.data ?? null;
+  } catch (error) {
+    if (isHttpRequestCancelled(error)) throw error;
+
+    const apiError = parseError(error);
+
+    if (apiError.status === 0) {
+      throw new ServiceRequestsApiError(
+        "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+        0
+      );
+    }
+
+    throw apiError;
   }
 }
 
@@ -285,11 +293,7 @@ function toServiceRequest(value: unknown): ServiceRequestDto | null {
 export async function fetchServices(
   signal?: AbortSignal
 ): Promise<ServiceCatalogItem[]> {
-  const data = await requestJson("/api/services", {
-    method: "GET",
-    cache: "no-store",
-    signal,
-  });
+  const data = await requestJson("/api/services", { method: "GET", signal });
 
   if (!isRecord(data) || !Array.isArray(data.services)) {
     throw new ServiceRequestsApiError("Respuesta inesperada del servidor.", 500);
@@ -307,7 +311,7 @@ export async function fetchProviders(
 ): Promise<ProviderCatalogItem[]> {
   const data = await requestJson(
     `/api/providers?serviceId=${encodeURIComponent(serviceId)}`,
-    { method: "GET", cache: "no-store", signal }
+    { method: "GET", signal }
   );
 
   if (!isRecord(data) || !Array.isArray(data.providers)) {
@@ -359,7 +363,6 @@ export async function fetchServiceOfferings(
 ): Promise<ServiceOffering[]> {
   const data = await requestJson("/api/service-offerings", {
     method: "GET",
-    cache: "no-store",
     signal,
   });
 
@@ -378,7 +381,6 @@ export async function fetchServiceRequests(
 ): Promise<ServiceRequestDto[]> {
   const data = await requestJson("/api/service-requests", {
     method: "GET",
-    cache: "no-store",
     signal,
   });
 
@@ -401,11 +403,7 @@ export async function fetchServiceRequestById(
 ): Promise<ServiceRequestDto> {
   const data = await requestJson(
     `/api/service-requests/${encodeURIComponent(id)}`,
-    {
-      method: "GET",
-      cache: "no-store",
-      signal,
-    }
+    { method: "GET", signal }
   );
 
   const serviceRequest = toServiceRequest(data);
@@ -423,8 +421,7 @@ export async function createServiceRequest(
 ): Promise<ServiceRequestDto> {
   const data = await requestJson("/api/service-requests", {
     method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify(input),
+    data: input,
   });
 
   const serviceRequest = toServiceRequest(data);
@@ -460,8 +457,7 @@ export async function updateServiceRequest(
     `/api/service-requests/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
-      headers: JSON_HEADERS,
-      body: JSON.stringify(updates),
+      data: updates,
     }
   );
 
@@ -476,5 +472,8 @@ export async function updateServiceRequest(
 
 /** Detectar si un fallo proviene de una petición cancelada. */
 export function isAbortError(cause: unknown): boolean {
-  return cause instanceof DOMException && cause.name === "AbortError";
+  return (
+    isHttpRequestCancelled(cause) ||
+    (cause instanceof DOMException && cause.name === "AbortError")
+  );
 }

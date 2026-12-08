@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
+import { apiClient, getHttpErrorDetails } from "@/lib/http-client";
 
 export type AuthEndpoint = "/api/auth/login" | "/api/auth/register";
 
@@ -28,23 +29,16 @@ interface AuthSubmissionContextValue {
 const AuthSubmissionContext =
   createContext<AuthSubmissionContextValue | null>(null);
 
-async function readErrorMessage(
-  response: Response,
-  fallbackMessage: string
-): Promise<string> {
-  try {
-    const body: unknown = await response.json();
+function readErrorMessage(error: unknown, fallbackMessage: string): string {
+  const { data } = getHttpErrorDetails(error);
 
-    if (
-      typeof body === "object" &&
-      body !== null &&
-      "error" in body &&
-      typeof body.error === "string"
-    ) {
-      return body.error;
-    }
-  } catch {
-    return fallbackMessage;
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "error" in data &&
+    typeof data.error === "string"
+  ) {
+    return data.error;
   }
 
   return fallbackMessage;
@@ -72,25 +66,19 @@ export function AuthSubmissionProvider({
     setFormError(null);
 
     try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-
-      if (!response.ok) {
-        setFormError(await readErrorMessage(response, fallbackMessage));
-        loadingRef.current = false;
-        setLoading(false);
-        return;
-      }
+      await apiClient.post(endpoint, body);
 
       router.replace("/dashboard");
       router.refresh();
-    } catch {
+    } catch (error) {
       loadingRef.current = false;
       setLoading(false);
-      setFormError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
+      const { status } = getHttpErrorDetails(error);
+      setFormError(
+        status === 0
+          ? "No se pudo conectar con el servidor. Inténtalo de nuevo."
+          : readErrorMessage(error, fallbackMessage)
+      );
     }
   };
 

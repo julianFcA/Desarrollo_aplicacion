@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { apiClient, getHttpErrorDetails } from "@/lib/http-client";
 
 import ChevronRight from "@/components/icons/chevron-right";
 import Avatar from "@/components/ui/Avatar";
@@ -91,36 +92,24 @@ export default function UserMenu({ user }: { user: PublicUser }) {
     setLogoutError(null);
 
     try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-
-      if (!response.ok) {
-        let message = "No se pudo cerrar la sesión. Inténtalo de nuevo.";
-
-        try {
-          const body: unknown = await response.json();
-
-          if (
-            typeof body === "object" &&
-            body !== null &&
-            "error" in body &&
-            typeof body.error === "string"
-          ) {
-            message = body.error;
-          }
-        } catch {
-          // Mantener el mensaje genérico si el servidor no devuelve JSON.
-        }
-
-        setLogoutError(message);
-        setLoggingOut(false);
-        return;
-      }
+      await apiClient.post("/api/auth/logout");
 
       setOpen(false);
       router.replace("/login");
       router.refresh();
-    } catch {
-      setLogoutError("No se pudo conectar con el servidor. Inténtalo de nuevo.");
+    } catch (error) {
+      const { status, data } = getHttpErrorDetails(error);
+      const message =
+        typeof data === "object" &&
+        data !== null &&
+        "error" in data &&
+        typeof data.error === "string"
+          ? data.error
+          : status === 0
+            ? "No se pudo conectar con el servidor. Inténtalo de nuevo."
+            : "No se pudo cerrar la sesión. Inténtalo de nuevo.";
+
+      setLogoutError(message);
       setLoggingOut(false);
     }
   }

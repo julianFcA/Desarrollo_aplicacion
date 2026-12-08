@@ -4,6 +4,11 @@ import {
   type PetPayload,
   type PetSpecies,
 } from "@/lib/pets";
+import {
+  apiClient,
+  getHttpErrorDetails,
+  isHttpRequestCancelled,
+} from "@/lib/http-client";
 
 /**
  * Error de la API de mascotas.
@@ -21,10 +26,12 @@ export class PetsApiError extends Error {
   }
 }
 
-const JSON_HEADERS = { "Content-Type": "application/json" } as const;
-
 function toDateString(value: unknown): string | null {
   return typeof value === "string" && value !== "" ? value : null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -75,43 +82,44 @@ function toPet(value: unknown): Pet | null {
   };
 }
 
-async function parseError(response: Response): Promise<PetsApiError> {
+function parseError(error: unknown): PetsApiError {
+  if (isHttpRequestCancelled(error)) throw error;
+
+  const { status, data } = getHttpErrorDetails(error);
   let message = "No pudimos completar la operación. Inténtalo de nuevo.";
 
-  try {
-    const data: unknown = await response.json();
-
-    if (
-      typeof data === "object" &&
-      data !== null &&
-      typeof (data as { error?: unknown }).error === "string"
-    ) {
-      message = (data as { error: string }).error;
-    }
-  } catch {
-    /* La respuesta de error no era JSON: se conserva el mensaje genérico. */
+  if (isRecord(data) && typeof data.error === "string") {
+    message = data.error;
   }
 
-  if (response.status === 401) {
+  if (status === 401) {
     message =
       "Tu sesión expiró. Inicia sesión de nuevo para gestionar tus mascotas.";
   }
 
-  return new PetsApiError(message, response.status);
+  return new PetsApiError(message, status);
 }
 
 async function requestJson(
   path: string,
-  init?: RequestInit,
+  init?: {
+    method?: "GET" | "POST" | "PATCH" | "DELETE";
+    data?: unknown;
+    signal?: AbortSignal;
+  },
 ): Promise<unknown> {
-  const response = await fetch(path, init);
-
-  if (!response.ok) throw await parseError(response);
-
   try {
-    return await response.json();
-  } catch {
-    return null;
+    const response = await apiClient.request<unknown>({
+      url: path,
+      method: init?.method ?? "GET",
+      data: init?.data,
+      signal: init?.signal,
+      headers: { "Cache-Control": "no-store" },
+    });
+
+    return response.data ?? null;
+  } catch (error) {
+    throw parseError(error);
   }
 }
 
@@ -122,11 +130,7 @@ async function requestJson(
  * puede elegir el propietario.
  */
 export async function fetchPets(signal?: AbortSignal): Promise<Pet[]> {
-  const data = await requestJson("/api/pets", {
-    method: "GET",
-    cache: "no-store",
-    signal,
-  });
+  const data = await requestJson("/api/pets", { method: "GET", signal });
 
   if (!Array.isArray(data)) return [];
 
@@ -139,8 +143,7 @@ export async function fetchPets(signal?: AbortSignal): Promise<Pet[]> {
 export async function createPet(payload: PetPayload): Promise<Pet> {
   const data = await requestJson("/api/pets", {
     method: "POST",
-    headers: JSON_HEADERS,
-    body: JSON.stringify(payload),
+    data: payload,
   });
 
   const pet = toPet(data);
@@ -159,8 +162,7 @@ export async function updatePet(
 ): Promise<Pet> {
   const data = await requestJson(`/api/pets/${encodeURIComponent(id)}`, {
     method: "PATCH",
-    headers: JSON_HEADERS,
-    body: JSON.stringify(payload),
+    data: payload,
   });
 
   const pet = toPet(data);

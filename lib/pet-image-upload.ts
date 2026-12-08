@@ -1,3 +1,9 @@
+import axios from "axios";
+import {
+  apiClient,
+  getHttpErrorDetails,
+} from "@/lib/http-client";
+
 /**
  * Subida de fotos de mascotas a Cloudinary desde el navegador.
  *
@@ -95,19 +101,13 @@ function readSignature(value: unknown): UploadSignature | null {
 }
 
 /** Mensaje de error devuelto por un endpoint propio (`{ error }`). */
-async function readApiError(response: Response, fallback: string): Promise<string> {
-  try {
-    const data: unknown = await response.json();
-
-    if (
-      typeof data === "object" &&
-      data !== null &&
-      typeof (data as { error?: unknown }).error === "string"
-    ) {
-      return (data as { error: string }).error;
-    }
-  } catch {
-    /* La respuesta no era JSON: se usa el mensaje por defecto. */
+function readApiError(data: unknown, fallback: string): string {
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    typeof (data as { error?: unknown }).error === "string"
+  ) {
+    return (data as { error: string }).error;
   }
 
   return fallback;
@@ -115,35 +115,24 @@ async function readApiError(response: Response, fallback: string): Promise<strin
 
 /** Pedir la firma de upload al endpoint autenticado existente. */
 async function requestSignature(): Promise<UploadSignature> {
-  let response: Response;
-
-  try {
-    response = await fetch("/api/uploads/signature", {
-      method: "POST",
-      cache: "no-store",
-    });
-  } catch {
-    throw new PetImageUploadError(
-      "No pudimos preparar la subida de la imagen. Revisa tu conexión e inténtalo de nuevo.",
-    );
-  }
-
-  if (!response.ok) {
-    throw new PetImageUploadError(
-      await readApiError(
-        response,
-        "No pudimos preparar la subida de la imagen. Inténtalo de nuevo.",
-      ),
-    );
-  }
-
   let data: unknown;
 
   try {
-    data = await response.json();
-  } catch {
+    const response = await apiClient.post<unknown>(
+      "/api/uploads/signature",
+      null,
+      { headers: { "Cache-Control": "no-store" } }
+    );
+    data = response.data;
+  } catch (error) {
+    const { data: errorData } = getHttpErrorDetails(error);
+    const fallback =
+      axios.isAxiosError(error) && error.response
+        ? "No pudimos preparar la subida de la imagen. Inténtalo de nuevo."
+        : "No pudimos preparar la subida de la imagen. Revisa tu conexión e inténtalo de nuevo.";
+
     throw new PetImageUploadError(
-      "No pudimos preparar la subida de la imagen. Inténtalo de nuevo.",
+      readApiError(errorData, fallback)
     );
   }
 
@@ -180,32 +169,19 @@ export async function uploadPetImage(file: File): Promise<string> {
   body.append("signature", signature);
   body.append("folder", folder);
 
-  let response: Response;
-
-  try {
-    response = await fetch(
-      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
-      { method: "POST", body },
-    );
-  } catch {
-    throw new PetImageUploadError(
-      "No pudimos subir la imagen. Revisa tu conexión e inténtalo de nuevo.",
-    );
-  }
-
-  if (!response.ok) {
-    throw new PetImageUploadError(
-      "No pudimos subir la imagen. Inténtalo de nuevo.",
-    );
-  }
-
   let data: unknown;
 
   try {
-    data = await response.json();
-  } catch {
+    const response = await axios.post<unknown>(
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+      body
+    );
+    data = response.data;
+  } catch (error) {
     throw new PetImageUploadError(
-      "No pudimos subir la imagen. Inténtalo de nuevo.",
+      axios.isAxiosError(error) && error.response
+        ? "No pudimos subir la imagen. Inténtalo de nuevo."
+        : "No pudimos subir la imagen. Revisa tu conexión e inténtalo de nuevo.",
     );
   }
 

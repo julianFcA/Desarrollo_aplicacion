@@ -120,6 +120,7 @@ analisis_dise-o_sistema_2026/
 ├── lib/
 │   ├── cn.ts                 # unión de clases Tailwind
 │   ├── pets.ts               # modelo `Pet` del cliente + formateadores de edad/registro
+│   ├── http-client.ts        # instancia Axios compartida para las APIs propias del navegador
 │   ├── pets-api.ts           # cliente de `/api/pets` (listar, crear, editar, eliminar)
 │   ├── use-pets.ts           # hook `usePets` (carga de mascotas desde la API)
 │   ├── cloudinary.ts         # Configuración server-only de Cloudinary (`CLOUDINARY_URL`) y firma de uploads
@@ -446,7 +447,7 @@ Los Route Handlers delegan la consulta en los repositorios existentes (`findActi
 
 ## 12. Integración Front-End/Back-End y dependencias
 
-La aplicación es un monolito Next.js: el frontend vive en `app/` y `components/`; el backend HTTP usa Route Handlers en `app/api/`. No requiere un servidor API separado. Las pantallas cliente usan los clientes tipados de `lib/` o el flujo de autenticación; los Route Handlers validan la entrada y delegan persistencia en `lib/repositories/`.
+La aplicación es un monolito Next.js: el frontend vive en `app/` y `components/`; el backend HTTP usa Route Handlers en `app/api/`. No requiere un servidor API separado. Las pantallas cliente usan los clientes Axios tipados de `lib/` o el flujo de autenticación; los Route Handlers validan la entrada y delegan persistencia en `lib/repositories/`.
 
 | Flujo | Front-End / cliente | API y dependencias de servidor |
 |---|---|---|
@@ -461,6 +462,7 @@ La aplicación es un monolito Next.js: el frontend vive en `app/` y `components/
 | Paquete | Uso |
 |---|---|
 | `next`, `react`, `react-dom` | App Router, Route Handlers y componentes React. |
+| `axios` | Cliente HTTP en el navegador; `lib/http-client.ts` centraliza las peticiones a la API propia. La carga firmada a Cloudinary usa Axios directamente sin enviar credenciales del sitio a otro origen. |
 | `mongodb` | Driver de MongoDB usado por la conexión y los repositorios del backend. |
 | `bcryptjs` | Hash y verificación de contraseñas en autenticación. |
 | `cloudinary` | Generación server-side de firmas para cargas de imágenes. |
@@ -469,4 +471,4 @@ La aplicación es un monolito Next.js: el frontend vive en `app/` y `components/
 | `swagger-ui-react`, `@types/swagger-ui-react` | Consola interactiva de OpenAPI en `/api-docs` y sus tipos TypeScript. |
 | `typescript`, `eslint`, `eslint-config-next`, `@types/node`, `@types/react`, `@types/react-dom` | Tipado y validación de desarrollo. |
 
-La configuración local debe proporcionar `MONGODB_URI` para persistencia y `CLOUDINARY_URL` para carga de imágenes; ambas son variables de servidor y no deben versionarse. No se agregaron dependencias para estos cambios: se reutilizaron los paquetes y adaptadores HTTP existentes.
+La configuración local debe proporcionar `MONGODB_URI` para persistencia y `CLOUDINARY_URL` para carga de imágenes; ambas son variables de servidor y no deben versionarse. Las APIs de mascotas, autenticación, catálogo, solicitudes y firma de subida usan Axios; el backend conserva sus Route Handlers y contratos HTTP existentes.
