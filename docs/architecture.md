@@ -400,6 +400,9 @@ AppLayout + páginas privadas
 - La sesión no se duplica en `localStorage`, `sessionStorage` ni un estado global: la cookie HTTP-only es la fuente de verdad.
 - Con `cacheComponents`, `getCurrentUser()` usa `connection()` y el área privada se marca con `instant = false`: la sesión bloquea el render antes de `children`, así que ninguna página privada se serializa sin usuario. Login y register resuelven su comprobación dentro de un `<Suspense>`.
 - `useLoginForm` centraliza el estado relacionado del formulario con `useReducer`: correo, contraseña, opción `remember` y errores se actualizan mediante acciones tipadas.
+- `components/auth/useAuthSubmission.tsx` expone `AuthSubmissionProvider` y `useAuthSubmission` para compartir el estado de envío (`loading`, `formError`) y las acciones para limpiar/mostrar errores entre Login y Register. El Provider se monta en `AuthLayout` alrededor del formulario.
+- `submit` solo acepta los endpoints de autenticación tipados, envía JSON por `POST`, muestra el mensaje `error` de la API cuando está disponible y usa un fallback si la respuesta no trae un mensaje legible. Un `useRef` bloquea envíos duplicados; durante errores HTTP o de conexión libera el estado de carga, y ante éxito navega a `/dashboard` y refresca la ruta.
+- El Context contiene estado transitorio de interfaz, no credenciales, usuario ni token. La sesión continúa viajando exclusivamente en la cookie HTTP-only que establece el servidor. `useAuthSubmission()` lanza un error claro si un consumidor se monta fuera de `AuthSubmissionProvider`.
 
 ## 9. Imágenes (Cloudinary)
 
