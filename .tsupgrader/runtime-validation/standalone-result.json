@@ -1,7 +1,7 @@
 {
   "planHash": "de01a4b53dbcb52f531bfeb6822d16af87058db06e14bfa0b580e48687b8eee9",
   "phase": "standalone",
-  "recordedAtUtc": "2026-12-08T19:35:18.0277684Z",
+  "recordedAtUtc": "2026-12-08T20:11:59.2251741Z",
   "retryCount": 0,
   "resetBaseline": false,
   "complete": true,
@@ -20,7 +20,7 @@
         "skippedReason": null,
         "exitCode": 0,
         "outputSample": "",
-        "durationMs": 8727
+        "durationMs": 13553
       },
       {
         "name": "tests-pass",
@@ -31,8 +31,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": 0,
-        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E desarrollo-aplicacion@0.1.0 test\r\n\u003E vitest run\r\n\r\n\r\n RUN  v5.1.2 C:/Users/JULIAN PC/OneDrive/Escritorio/IBERO/6. SEMESTRES 6,7/electiva_desarrollo_aplicacion_web/actividad_4/desarrollo_aplicacion\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  6 passed (6)\r\n   Start at  14:33:54\r\n   Duration  934ms (import 83%, transform 8%, worker 5%, tests 4%)\r\n\r\n",
-        "durationMs": 3079,
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E desarrollo-aplicacion@0.1.0 test\r\n\u003E vitest run\r\n\r\n\r\n RUN  v5.1.2 C:/Users/JULIAN PC/OneDrive/Escritorio/IBERO/6. SEMESTRES 6,7/electiva_desarrollo_aplicacion_web/actividad_4/desarrollo_aplicacion\r\n\r\n\r\n Test Files  2 passed (2)\r\n      Tests  6 passed (6)\r\n   Start at  15:09:19\r\n   Duration  3.19s (import 91%, transform 6%, worker 2%, tests 2%)\r\n\r\n",
+        "durationMs": 9863,
         "testResults": {
           "testFramework": "vitest",
           "runnerDetectedFrom": "package_json",
@@ -53,7 +53,7 @@
         "skippedReason": null,
         "exitCode": 0,
         "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E desarrollo-aplicacion@0.1.0 lint\r\n\u003E eslint\r\n\r\n\r\nC:\\Users\\JULIAN PC\\OneDrive\\Escritorio\\IBERO\\6. SEMESTRES 6,7\\electiva_desarrollo_aplicacion_web\\actividad_4\\desarrollo_aplicacion\\.github\\modernize\\.runtime\\agent-hooks\\guardModernizeDelegation.mjs\r\n    1:8   warning  \u0027crypto\u0027 is defined but never used               @typescript-eslint/no-unused-vars\r\n  214:10  warning  \u0027serializedToolInput\u0027 is defined but never used  @typescript-eslint/no-unused-vars\r\n  225:44  warning  \u0027toolInput\u0027 is defined but never used            @typescript-eslint/no-unused-vars\r\n  426:43  warning  \u0027payload\u0027 is defined but never used              @typescript-eslint/no-unused-vars\r\n\r\n\u2716 4 problems (0 errors, 4 warnings)\r\n\r\n",
-        "durationMs": 19546
+        "durationMs": 57104
       },
       {
         "name": "production-build",
@@ -64,8 +64,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": 0,
-        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E desarrollo-aplicacion@0.1.0 build\r\n\u003E next build\r\n\r\n\u25B2 Next.js 16.5.1 (Turbopack)\r\n\u2713 Running next.config.ts took 93ms\r\n- Cache Components enabled\r\n- Partial Prefetching enabled\r\n- Experiments (use with caution):\r\n  \u2713 agentFeedback\r\n\r\n  Creating an optimized production build ...\r\n\u2713 Compiled successfully in 3.0s\r\n  Running TypeScript ...\r\n  Finished TypeScript in 5.8s ...\r\n  Collecting page data using 11 workers ...\r\n  Generating static pages using 11 workers (0/25) ...\r\n  Generating static pages using 11 workers (6/25) \r\n  Generating static pages using 11 workers (12/25) \r\n(node:26952) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\r\n(Use \u0060node --trace-warnings ...\u0060 to show where the warning was created)\r\n  Generating static pages using 11 workers (18/25) \r\n\u2713 Generating static pages using 11 workers (25/25) in 2.0s\r\n  Finalizing page optimization ...\r\n\r\nRoute (app)\r\n\u250C \u25CB /\r\n\u251C \u25CB /_not-found\r\n\u251C \u25CB /api-docs\r\n\u251C \u0192 /api/auth/login\r\n\u251C \u0192 /api/auth/logout\r\n\u251C \u0192 /api/auth/register\r\n\u251C \u0192 /api/pets\r\n\u251C \u0192 /api/pets/[id]\r\n\u251C \u0192 /api/providers\r\n\u251C \u0192 /api/service-offerings\r\n\u251C \u0192 /api/service-requests\r\n\u251C \u0192 /api/service-requests/[id]\r\n\u251C \u0192 /api/services\r\n\u251C \u0192 /api/uploads/signature\r\n\u251C \u0192 /dashboard\r\n\u251C \u25D0 /login\r\n\u251C \u0192 /my-pets\r\n\u251C   /providers/[providerId]\r\n\u2502 \u2514 \u25D0 /providers/[providerId]\r\n\u251C   /providers/[providerId]/direccion\r\n\u2502 \u2514 \u25D0 /providers/[providerId]/direccion\r\n\u251C \u25D0 /register\r\n\u251C \u0192 /requests\r\n\u251C   /requests/[id]\r\n\u2502 \u2514 \u25D0 /requests/[id]\r\n\u251C \u0192 /services\r\n\u251C   /services/[serviceId]\r\n\u2502 \u2514 \u25D0 /services/[serviceId]\r\n\u2514 \u0192 /services/request\r\n\r\n\r\n\u0192 Proxy (Middleware)\r\n\r\n\u25CB  (Static)             prerendered as static content\r\n\u25D0  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\r\n\u0192  (Dynamic)            server-rendered on demand\r\n\r\n",
-        "durationMs": 20588
+        "outputSample": "npm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E desarrollo-aplicacion@0.1.0 build\r\n\u003E next build\r\n\r\n\u25B2 Next.js 16.5.1 (Turbopack)\r\n\u2713 Running next.config.ts took 352ms\r\n- Cache Components enabled\r\n- Partial Prefetching enabled\r\n- Experiments (use with caution):\r\n  \u2713 agentFeedback\r\n\r\n  Creating an optimized production build ...\r\n\u2713 Compiled successfully in 8.6s\r\n  Running TypeScript ...\r\n  Finished TypeScript in 20.3s ...\r\n  Collecting page data using 11 workers ...\r\n  Generating static pages using 11 workers (0/25) ...\r\n  Generating static pages using 11 workers (6/25) \r\n  Generating static pages using 11 workers (12/25) \r\n(node:30340) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.\r\n(Use \u0060node --trace-warnings ...\u0060 to show where the warning was created)\r\n  Generating static pages using 11 workers (18/25) \r\n\u2713 Generating static pages using 11 workers (25/25) in 4.8s\r\n  Finalizing page optimization ...\r\n\r\nRoute (app)\r\n\u250C \u25CB /\r\n\u251C \u25CB /_not-found\r\n\u251C \u25CB /api-docs\r\n\u251C \u0192 /api/auth/login\r\n\u251C \u0192 /api/auth/logout\r\n\u251C \u0192 /api/auth/register\r\n\u251C \u0192 /api/pets\r\n\u251C \u0192 /api/pets/[id]\r\n\u251C \u0192 /api/providers\r\n\u251C \u0192 /api/service-offerings\r\n\u251C \u0192 /api/service-requests\r\n\u251C \u0192 /api/service-requests/[id]\r\n\u251C \u0192 /api/services\r\n\u251C \u0192 /api/uploads/signature\r\n\u251C \u0192 /dashboard\r\n\u251C \u25D0 /login\r\n\u251C \u0192 /my-pets\r\n\u251C   /providers/[providerId]\r\n\u2502 \u2514 \u25D0 /providers/[providerId]\r\n\u251C   /providers/[providerId]/direccion\r\n\u2502 \u2514 \u25D0 /providers/[providerId]/direccion\r\n\u251C \u25D0 /register\r\n\u251C \u0192 /requests\r\n\u251C   /requests/[id]\r\n\u2502 \u2514 \u25D0 /requests/[id]\r\n\u251C \u0192 /services\r\n\u251C   /services/[serviceId]\r\n\u2502 \u2514 \u25D0 /services/[serviceId]\r\n\u2514 \u0192 /services/request\r\n\r\n\r\n\u0192 Proxy (Middleware)\r\n\r\n\u25CB  (Static)             prerendered as static content\r\n\u25D0  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\r\n\u0192  (Dynamic)            server-rendered on demand\r\n\r\n",
+        "durationMs": 57664
       },
       {
         "name": "homepage-serves",
@@ -77,7 +77,7 @@
         "skippedReason": null,
         "exitCode": null,
         "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022es\u0022 class=\u0022dm_sans_e7cd6f99-module__DVO9sG__variable h-full antialiased\u0022\u003E\u003Chead\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022/\u003E\u003Clink rel=\u0022preload\u0022 href=\u0022/illustrations/hero/scene.svg\u0022 as=\u0022image\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/chunks/%5Broot-of-the-server%5D__1ldk1zvsptzdu._.css\u0022 data-precedence=\u0022next_static/chunks/[root-of-the-server]__1ldk1zvsptzdu._.css\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022script\u0022 fetchPriority=\u0022low\u0022 href=\u0022/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/1daa_next_dist_compiled_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/1q96_modules_next_dist_compiled_react-dom_cjs_react-dom_development_1sqry0_53krp4.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-dom_1qbtdezxzgjrw._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-67asdr9._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_0b8pxyeiy7d15._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_client_0z3830vciduov._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_1pux2tz4e9ns4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqwj2323d._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_1anvha4rlo79g._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/turbopack-_0s0pk1o31ix7q._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_219uq1sj0q91c._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_11z0esw1whiw4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_1s_9xs_nay9z6._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_0lsab8c69q0ea._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Ctitle\u003EPetCare\u003C/title\u003E\u003Cmeta name=\u0022description\u0022 content=\u0022Plataforma para encontrar y reservar servicios de cuidado de mascotas.\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico?favicon.117ezoe8m31dk.ico\u0022 sizes=\u002248x48\u0022 type=\u0022image/x-icon\u0022/\u003E\u003Cmeta name=\u0022next-size-adjust\u0022 content=\u0022\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js\u0022 noModule=\u0022\u0022\u003E\u003C/script\u003E\u003C/head\u003E\u003Cbody class=\u0022flex min-h-full flex-col\u0022\u003E\u003Cdiv hidden=\u0022\u0022\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003C/div\u003E\u003C!--\u0026--\u003E\u003Cheader class=\u0022bg-surface\u0022\u003E\u003Cdiv class=\u0022mx-auto flex h-24 w-full max-w-page items-center justify-between px-6 xl:px-30\u0022\u003E\u003Ca href=\u0022#\u0022 class=\u0022flex items-center gap-2.5\u0022\u003E\u003Cspan class=\u0022flex size-[38px] items-center justify-center rounded-emblem bg-primary-600 text-surface\u0022\u003E\u003Csvg xmlns=\u0022http://www.w3.org/2000/svg\u0022 width=\u002223\u0022 height=\u002223\u0022 viewBox=\u00220 0 24 24\u0022 fill=\u0022none\u0022 stroke=\u0022currentColor\u0022 stroke-width=\u00222\u0022 stroke-linecap=\u0022round\u0022 stroke-linejoin=\u0022round\u0022 aria-hidden=\u0022true\u0022\u003E\u003Ccircle cx=\u002211\u0022 cy=\u00224\u0022 r=\u00222\u0022\u003E\u003C/circle\u003E\u003Ccircle cx=\u002218\u0022 cy=\u00228\u0022 r=\u00222\u0022\u003E\u003C/circle\u003E\u003Ccircle cx=\u002220\u0022 cy=\u002216\u0022 r=\u00222\u0022\u003E\u003C/circle\u003E\u003Cpath d=\u0022M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\u0022\u003E\u003C/path\u003E\u003C/svg\u003E\u003C/span\u003E\u003Cspan class=\u0022text-brand font-extrabold text-primary-500\u0022\u003EPetCare\u003C/span\u003E\u003C/a\u003E\u003Cnav aria-label=\u0022Navegaci\u00F3n principal\u0022 class=\u0022hidden md:block\u0022\u003E\u003Cul class=\u0022flex items-center gap-8\u0022\u003E\u003Cli\u003E\u003Ca aria-current=\u0022page\u0022 class=\u0022relative transition-colors overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 inline-flex items-center text-nav focus-visible:outline-primary-600 font-bold text-primary-600\u0022 href=\u0022#\u0022\u003EInicio\u003Cspan aria-hidden=\u0022true\u0022 class=\u0022absolute left-1/2 top-full mt-1 h-[3px] w-[19px] -translate-x-1/2 rounded-[2px] bg-accent\u0022\u003E\u003C/span\u003E\u003C/a\u003E\u003C/li\u003E\u003Cli\u003E\u003Ca class=\u0022relative transition-colors overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 inline-flex items-center text-nav focus-visible:outline-primary-600 font-medium text-secondary hover:text-prima\n\u2026[truncated]",
-        "durationMs": 13065
+        "durationMs": 14708
       },
       {
         "name": "swagger-ui-serves",
@@ -89,7 +89,7 @@
         "skippedReason": null,
         "exitCode": null,
         "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022es\u0022 class=\u0022dm_sans_e7cd6f99-module__DVO9sG__variable h-full antialiased\u0022\u003E\u003Chead\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/chunks/%5Broot-of-the-server%5D__1ldk1zvsptzdu._.css\u0022 data-precedence=\u0022next_static/chunks/[root-of-the-server]__1ldk1zvsptzdu._.css\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/chunks/node_modules_swagger-ui-react_swagger-ui_18b5glok6yvji.css\u0022 data-precedence=\u0022next_static/chunks/node_modules_swagger-ui-react_swagger-ui_18b5glok6yvji.css\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022script\u0022 fetchPriority=\u0022low\u0022 href=\u0022/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/1daa_next_dist_compiled_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/1q96_modules_next_dist_compiled_react-dom_cjs_react-dom_development_1sqry0_53krp4.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-dom_1qbtdezxzgjrw._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-67asdr9._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_0b8pxyeiy7d15._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_client_0z3830vciduov._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_1pux2tz4e9ns4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqwj2323d._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_1anvha4rlo79g._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/turbopack-_0s0pk1o31ix7q._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_1rv2pxia8c0d0._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_11z0esw1whiw4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_immutable_dist_immutable_es_0byanht6qeso0.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_lodash_1kpk63uaoy2dg._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_core-js-pure_17l42sjxqa_b9._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_swagger-client_es_14vah765dsy8m._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_ramda_es_1opq5c72tc10i._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swagger-api_apidom-reference_src_06frj7pjeu46w._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swagger-api_apidom-ns-openapi-3-1_src_0d8bbrat6te9n._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swagger-api_apidom-ns-json-schema-draft-4_src_114ztxn80qgkv._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swagger-api_apidom-ns-openapi-3-2_src_02pt9pyf-i7a8._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swaggerexpert_cookie_es_1g-z7y7tmccij._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_highlight_js_lib_1pziph0uyjwik._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_remarkable_dist_esm_0-sa0oqgjwq8f._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_autolinker_dist_es2015_1tb80nswobny_._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_swagger-ui-react_swagger-ui-es-bundle-core_1t68mpqhi8qk9.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_swagger-ui-react_index_mjs_0522t889f_bu8._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swagger-api_0wfasuw7msuih._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_0tq0tg_xo8r_n._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/components_api-docs_SwaggerApiExplorer_tsx_1umd879ac635f._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Ctitle\u003EDocu\n\u2026[truncated]",
-        "durationMs": 15939
+        "durationMs": 11382
       },
       {
         "name": "private-pets-api-requires-session",
@@ -100,8 +100,8 @@
         "skipped": false,
         "skippedReason": null,
         "exitCode": null,
-        "outputSample": "HTTP 401\n{\u0022error\u0022:\u0022No autenticado.\u0022}\n--- server output ---\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E desarrollo-aplicacion@0.1.0 dev\r\n\u003E next dev --hostname 127.0.0.1 --port 3176\r\n\r\n\u25B2 Next.js 16.5.1 (Turbopack)\r\n- Local:         http://127.0.0.1:3176\r\n- Network:       http://127.0.0.1:3176\r\n\u2713 Ready in 1373ms\r\n\u2713 Running next.config.ts took 117ms\r\n- Cache Components enabled\r\n- Partial Prefetching enabled\r\n- Experiments (use with caution):\r\n  \u2713 agentFeedback\r\n\r\n",
-        "durationMs": 7174
+        "outputSample": "HTTP 401\n{\u0022error\u0022:\u0022No autenticado.\u0022}\n--- server output ---\nnpm warn Unknown env config \u0022scripts-prepend-node-path\u0022. This will stop working in the next major version of npm. See \u0060npm help npmrc\u0060 for supported config options.\r\n\r\n\u003E desarrollo-aplicacion@0.1.0 dev\r\n\u003E next dev --hostname 127.0.0.1 --port 3176\r\n\r\n\u25B2 Next.js 16.5.1 (Turbopack)\r\n- Local:         http://127.0.0.1:3176\r\n- Network:       http://127.0.0.1:3176\r\n\u2713 Ready in 1107ms\r\n\u2713 Running next.config.ts took 89ms\r\n- Cache Components enabled\r\n- Partial Prefetching enabled\r\n- Experiments (use with caution):\r\n  \u2713 agentFeedback\r\n\r\n",
+        "durationMs": 5715
       },
       {
         "name": "openapi-spec-serves",
@@ -113,7 +113,7 @@
         "skippedReason": null,
         "exitCode": null,
         "outputSample": "HTTP 200\n{\r\n  \u0022openapi\u0022: \u00223.1.0\u0022,\r\n  \u0022info\u0022: {\r\n    \u0022title\u0022: \u0022PetCare API\u0022,\r\n    \u0022version\u0022: \u00221.0.0\u0022,\r\n    \u0022description\u0022: \u0022Contrato HTTP de las API de PetCare. Las rutas privadas usan la cookie de sesi\u00F3n HTTP-only \u0060petcare_session\u0060; inicia sesi\u00F3n desde la aplicaci\u00F3n para probarlas desde Swagger UI.\u0022\r\n  },\r\n  \u0022servers\u0022: [\r\n    {\r\n      \u0022url\u0022: \u0022/\u0022,\r\n      \u0022description\u0022: \u0022Origen actual de PetCare\u0022\r\n    }\r\n  ],\r\n  \u0022tags\u0022: [\r\n    { \u0022name\u0022: \u0022Autenticaci\u00F3n\u0022 },\r\n    { \u0022name\u0022: \u0022Mascotas\u0022 },\r\n    { \u0022name\u0022: \u0022Cat\u00E1logo\u0022 },\r\n    { \u0022name\u0022: \u0022Solicitudes\u0022 },\r\n    { \u0022name\u0022: \u0022Cargas\u0022 }\r\n  ],\r\n  \u0022paths\u0022: {\r\n    \u0022/api/auth/register\u0022: {\r\n      \u0022post\u0022: {\r\n        \u0022tags\u0022: [\u0022Autenticaci\u00F3n\u0022],\r\n        \u0022summary\u0022: \u0022Crear una cuenta e iniciar sesi\u00F3n\u0022,\r\n        \u0022operationId\u0022: \u0022register\u0022,\r\n        \u0022requestBody\u0022: {\r\n          \u0022required\u0022: true,\r\n          \u0022content\u0022: {\r\n            \u0022application/json\u0022: {\r\n              \u0022schema\u0022: { \u0022$ref\u0022: \u0022#/components/schemas/RegistrationInput\u0022 }\r\n            }\r\n          }\r\n        },\r\n        \u0022responses\u0022: {\r\n          \u0022201\u0022: {\r\n            \u0022description\u0022: \u0022Cuenta creada; la sesi\u00F3n se establece en una cookie HTTP-only.\u0022,\r\n            \u0022content\u0022: {\r\n              \u0022application/json\u0022: {\r\n                \u0022schema\u0022: { \u0022$ref\u0022: \u0022#/components/schemas/AuthResponse\u0022 }\r\n              }\r\n            }\r\n          },\r\n          \u0022400\u0022: { \u0022$ref\u0022: \u0022#/components/responses/BadRequest\u0022 },\r\n          \u0022409\u0022: { \u0022$ref\u0022: \u0022#/components/responses/Conflict\u0022 },\r\n          \u0022500\u0022: { \u0022$ref\u0022: \u0022#/components/responses/ServerError\u0022 }\r\n        }\r\n      }\r\n    },\r\n    \u0022/api/auth/login\u0022: {\r\n      \u0022post\u0022: {\r\n        \u0022tags\u0022: [\u0022Autenticaci\u00F3n\u0022],\r\n        \u0022summary\u0022: \u0022Iniciar sesi\u00F3n\u0022,\r\n        \u0022operationId\u0022: \u0022login\u0022,\r\n        \u0022requestBody\u0022: {\r\n          \u0022required\u0022: true,\r\n          \u0022content\u0022: {\r\n            \u0022application/json\u0022: {\r\n              \u0022schema\u0022: { \u0022$ref\u0022: \u0022#/components/schemas/LoginInput\u0022 }\r\n            }\r\n          }\r\n        },\r\n        \u0022responses\u0022: {\r\n          \u0022200\u0022: {\r\n            \u0022description\u0022: \u0022Sesi\u00F3n iniciada; la cookie HTTP-only se establece en la respuesta.\u0022,\r\n            \u0022content\u0022: {\r\n              \u0022application/json\u0022: {\r\n                \u0022schema\u0022: { \u0022$ref\u0022: \u0022#/components/schemas/AuthResponse\u0022 }\r\n              }\r\n            }\r\n          },\r\n          \u0022400\u0022: { \u0022$ref\u0022: \u0022#/components/responses/BadRequest\u0022 },\r\n          \u0022401\u0022: { \u0022$ref\u0022: \u0022#/components/responses/Unauthorized\u0022 },\r\n          \u0022500\u0022: { \u0022$ref\u0022: \u0022#/components/responses/ServerError\u0022 }\r\n        }\r\n      }\r\n    },\r\n    \u0022/api/auth/logout\u0022: {\r\n      \u0022post\u0022: {\r\n        \u0022tags\u0022: [\u0022Autenticaci\u00F3n\u0022],\r\n        \u0022summary\u0022: \u0022Cerrar la sesi\u00F3n actual\u0022,\r\n        \u0022operationId\u0022: \u0022logout\u0022,\r\n        \u0022description\u0022: \u0022Es idempotente: tambi\u00E9n responde correctamente si no existe una sesi\u00F3n activa.\u0022,\r\n        \u0022responses\u0022: {\r\n          \u0022204\u0022: { \u0022description\u0022: \u0022Sesi\u00F3n cerrada y cookie eliminada.\u0022 },\r\n          \u0022500\u0022: { \u0022$ref\u0022: \u0022#/components/responses/ServerError\u0022 }\r\n        }\r\n      }\r\n    },\r\n    \u0022/api/pets\u0022: {\r\n      \u0022get\u0022: {\r\n        \u0022tags\u0022: [\u0022Mascotas\u0022],\r\n        \u0022summary\u0022: \u0022Listar las mascotas del usuario\u0022,\r\n        \u0022operationId\u0022: \u0022listPets\u0022,\r\n        \u0022security\u0022: [{ \u0022sessionCookie\u0022: [] }],\r\n        \u0022responses\u0022: {\r\n          \u0022200\u0022: {\r\n            \u0022description\u0022: \u0022Mascotas activas pertenecientes al usuario autenticado.\u0022,\r\n            \u0022content\u0022: {\r\n              \u0022application/json\u0022: {\r\n                \u0022schema\u0022: {\r\n                  \u0022type\u0022: \u0022array\u0022,\r\n                  \u0022items\u0022: { \u0022$ref\u0022: \u0022#/components/schemas/Pet\u0022 }\r\n                }\r\n              }\r\n            }\r\n          },\r\n          \u0022401\u0022: { \u0022$ref\u0022: \u0022#/components/responses/Unauthorized\u0022 },\r\n          \u0022500\u0022: { \u0022$ref\u0022: \u0022#/components/responses/ServerError\u0022 }\r\n        }\r\n      },\r\n      \u0022post\u0022: {\r\n        \u0022tags\u0022: [\u0022Mascotas\u0022],\r\n        \u0022summary\u0022: \u0022Registrar una mascota\u0022,\r\n        \u0022operationId\u0022: \u0022createPet\u0022,\r\n        \u0022security\u0022: [{ \u0022sessionCookie\u0022: [] }],\r\n        \u0022requestBody\u0022: {\r\n          \u0022required\u0022: true,\r\n          \u0022content\u0022: {\r\n            \u0022application/json\u0022: {\r\n              \u0022schema\u0022: { \u0022$ref\u0022: \u0022#/components/schemas/NewPet\u0022 }\r\n            }\r\n          }\r\n        },\r\n\n\u2026[truncated]",
-        "durationMs": 5872
+        "durationMs": 10057
       }
     ],
     "executions": [
@@ -134,7 +134,7 @@
         "packageManagerExecutable": null,
         "packageManagerVersion": null,
         "cleanup": {
-          "RootProcessId": 42736,
+          "RootProcessId": 23776,
           "Completed": true,
           "ProcessesObserved": 7,
           "ProcessesTerminated": 1,
@@ -157,7 +157,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.20.0",
         "cleanup": {
-          "RootProcessId": 29336,
+          "RootProcessId": 19544,
           "Completed": true,
           "ProcessesObserved": 10,
           "ProcessesTerminated": 1,
@@ -181,7 +181,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.20.0",
         "cleanup": {
-          "RootProcessId": 41152,
+          "RootProcessId": 39088,
           "Completed": true,
           "ProcessesObserved": 7,
           "ProcessesTerminated": 1,
@@ -207,7 +207,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.20.0",
         "cleanup": {
-          "RootProcessId": 3584,
+          "RootProcessId": 28340,
           "Completed": true,
           "ProcessesObserved": 22,
           "ProcessesTerminated": 1,
@@ -238,10 +238,10 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.20.0",
         "cleanup": {
-          "RootProcessId": 1564,
+          "RootProcessId": 41720,
           "Completed": true,
-          "ProcessesObserved": 14,
-          "ProcessesTerminated": 8,
+          "ProcessesObserved": 13,
+          "ProcessesTerminated": 7,
           "Failure": null
         }
       },
@@ -269,7 +269,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.20.0",
         "cleanup": {
-          "RootProcessId": 25836,
+          "RootProcessId": 13372,
           "Completed": true,
           "ProcessesObserved": 13,
           "ProcessesTerminated": 7,
@@ -300,7 +300,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.20.0",
         "cleanup": {
-          "RootProcessId": 37972,
+          "RootProcessId": 22464,
           "Completed": true,
           "ProcessesObserved": 12,
           "ProcessesTerminated": 6,
@@ -331,7 +331,7 @@
         "packageManagerExecutable": "C:\\Program Files\\nodejs\\npm.cmd",
         "packageManagerVersion": "11.20.0",
         "cleanup": {
-          "RootProcessId": 26844,
+          "RootProcessId": 6660,
           "Completed": true,
           "ProcessesObserved": 12,
           "ProcessesTerminated": 6,
