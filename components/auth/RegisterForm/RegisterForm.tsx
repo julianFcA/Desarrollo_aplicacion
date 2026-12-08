@@ -24,7 +24,6 @@ export default function RegisterForm() {
     password,
     confirmPassword,
     accepted,
-    errors,
     formError,
     loading,
     handleFullNameChange,
@@ -40,12 +39,7 @@ export default function RegisterForm() {
       title="Crear Cuenta"
       description="Empieza a cuidar de quien más quieres."
     >
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        aria-busy={loading || undefined}
-        className="flex flex-col gap-5"
-      >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         {/* Campos, en el orden documentado. */}
         <div className="flex flex-col gap-5">
           <Input
@@ -55,9 +49,6 @@ export default function RegisterForm() {
             value={fullName}
             onChange={handleFullNameChange}
             placeholder="Ingresa tu nombre completo"
-            error={errors.fullName}
-            required
-            maxLength={80}
             disabled={loading}
           />
           <Input
@@ -69,9 +60,6 @@ export default function RegisterForm() {
             onChange={handleEmailChange}
             startIcon={<Mail />}
             placeholder="correo@ejemplo.com"
-            error={errors.email}
-            required
-            maxLength={254}
             disabled={loading}
           />
           <PasswordField
@@ -81,9 +69,6 @@ export default function RegisterForm() {
             value={password}
             onChange={handlePasswordChange}
             placeholder="Ingresa tu contraseña"
-            error={errors.password}
-            required
-            maxLength={72}
             disabled={loading}
           />
           <PasswordField
@@ -93,9 +78,6 @@ export default function RegisterForm() {
             value={confirmPassword}
             onChange={handleConfirmPasswordChange}
             placeholder="Ingresa tu contraseña"
-            error={errors.confirmPassword}
-            required
-            maxLength={72}
             disabled={loading}
           />
         </div>

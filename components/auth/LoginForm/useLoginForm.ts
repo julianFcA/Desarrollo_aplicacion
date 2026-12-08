@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEventHandler } from "react";
+import { useReducer, type FormEventHandler } from "react";
 
 import {
   validateLoginFields,
@@ -8,11 +8,59 @@ import {
 } from "./loginValidation";
 import { useAuthSubmission } from "../useAuthSubmission";
 
+interface LoginFormState {
+  email: string;
+  password: string;
+  remember: boolean;
+  errors: LoginFieldErrors;
+}
+
+type LoginFormAction =
+  | { type: "email-changed"; value: string }
+  | { type: "password-changed"; value: string }
+  | { type: "remember-changed"; value: boolean }
+  | { type: "errors-changed"; errors: LoginFieldErrors };
+
+const INITIAL_LOGIN_FORM_STATE: LoginFormState = {
+  email: "",
+  password: "",
+  remember: false,
+  errors: {},
+};
+
+function loginFormReducer(
+  state: LoginFormState,
+  action: LoginFormAction
+): LoginFormState {
+  switch (action.type) {
+    case "email-changed":
+      return {
+        ...state,
+        email: action.value,
+        errors: state.errors.email
+          ? { ...state.errors, email: undefined }
+          : state.errors,
+      };
+    case "password-changed":
+      return {
+        ...state,
+        password: action.value,
+        errors: state.errors.password
+          ? { ...state.errors, password: undefined }
+          : state.errors,
+      };
+    case "remember-changed":
+      return { ...state, remember: action.value };
+    case "errors-changed":
+      return { ...state, errors: action.errors };
+  }
+}
+
 export function useLoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
-  const [errors, setErrors] = useState<LoginFieldErrors>({});
+  const [state, dispatch] = useReducer(
+    loginFormReducer,
+    INITIAL_LOGIN_FORM_STATE
+  );
   const {
     formError,
     loading,
@@ -21,23 +69,17 @@ export function useLoginForm() {
   } = useAuthSubmission();
 
   const handleEmailChange = (value: string) => {
-    setEmail(value);
-    setErrors((current) =>
-      current.email ? { ...current, email: undefined } : current
-    );
+    dispatch({ type: "email-changed", value });
     clearFormError();
   };
 
   const handlePasswordChange = (value: string) => {
-    setPassword(value);
-    setErrors((current) =>
-      current.password ? { ...current, password: undefined } : current
-    );
+    dispatch({ type: "password-changed", value });
     clearFormError();
   };
 
   const handleRememberChange = (checked: boolean) => {
-    setRemember(checked);
+    dispatch({ type: "remember-changed", value: checked });
     clearFormError();
   };
 
@@ -46,24 +88,31 @@ export function useLoginForm() {
 
     if (loading) return;
 
-    const nextErrors = validateLoginFields({ email, password });
-    setErrors(nextErrors);
+    const nextErrors = validateLoginFields({
+      email: state.email,
+      password: state.password,
+    });
+    dispatch({ type: "errors-changed", errors: nextErrors });
     clearFormError();
 
     if (nextErrors.email || nextErrors.password) return;
 
     void submit(
       "/api/auth/login",
-      { email: email.trim(), password, remember },
+      {
+        email: state.email.trim(),
+        password: state.password,
+        remember: state.remember,
+      },
       "No se pudo iniciar sesión. Inténtalo de nuevo."
     );
   };
 
   return {
-    email,
-    password,
-    remember,
-    errors,
+    email: state.email,
+    password: state.password,
+    remember: state.remember,
+    errors: state.errors,
     formError,
     loading,
     setRemember: handleRememberChange,

@@ -19,8 +19,6 @@ export interface PasswordFieldProps {
   required?: boolean;
   /** Deshabilita el campo y el control de visibilidad. */
   disabled?: boolean;
-  /** Longitud máxima admitida por el control. */
-  maxLength?: number;
 }
 
 /**
@@ -38,7 +36,6 @@ export default function PasswordField({
   error,
   required,
   disabled = false,
-  maxLength,
 }: PasswordFieldProps) {
   const [visible, setVisible] = useState(false);
 
@@ -55,7 +52,6 @@ export default function PasswordField({
       error={error}
       required={required}
       disabled={disabled}
-      maxLength={maxLength}
       endIcon={
         <button
           type="button"

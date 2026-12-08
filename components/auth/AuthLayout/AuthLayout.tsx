@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import AuthNavbar from "@/components/auth/AuthNavbar/AuthNavbar";
 import SocialProof from "@/components/auth/SocialProof/SocialProof";
+import { AuthSubmissionProvider } from "@/components/auth/useAuthSubmission";
 
 export interface AuthLayoutProps {
   /** Presentation Panel (solo visible en Desktop). */
@@ -29,9 +30,11 @@ export default function AuthLayout({ panel, children }: AuthLayoutProps) {
           <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,656px)_minmax(0,520px)] xl:items-stretch xl:gap-6">
             <div className="hidden xl:block">{panel}</div>
 
-            <div className="mx-auto w-full max-w-[520px] xl:mx-0 xl:max-w-none">
-              {children}
-            </div>
+            <AuthSubmissionProvider>
+              <div className="mx-auto w-full max-w-[520px] xl:mx-0 xl:max-w-none">
+                {children}
+              </div>
+            </AuthSubmissionProvider>
           </div>
 
           <SocialProof className="mt-10 xl:mt-12" />

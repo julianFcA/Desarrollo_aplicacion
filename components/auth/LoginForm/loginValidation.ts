@@ -5,12 +5,14 @@
  * No autentica nada: la credencial real la valida `POST /api/auth/login`.
  */
 
+/** Longitud mínima de contraseña del proyecto (validación local del login). */
+export const PASSWORD_MIN_LENGTH = 8;
+
 export interface LoginFieldErrors {
   email?: string;
   password?: string;
 }
 
-const EMAIL_MAX_LENGTH = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
@@ -29,15 +31,14 @@ export function validateLoginFields({
 
   if (!trimmedEmail) {
     errors.email = "El correo electrónico es obligatorio.";
-  } else if (trimmedEmail.length > EMAIL_MAX_LENGTH) {
-    errors.email =
-      "El correo electrónico no puede superar los 254 caracteres.";
   } else if (!EMAIL_PATTERN.test(trimmedEmail)) {
     errors.email = "Ingresa un correo electrónico válido.";
   }
 
   if (!password) {
     errors.password = "La contraseña es obligatoria.";
+  } else if (password.length < PASSWORD_MIN_LENGTH) {
+    errors.password = "La contraseña no es válida.";
   }
 
   return errors;

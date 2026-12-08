@@ -54,7 +54,6 @@ export default function LoginForm() {
             placeholder="correo@ejemplo.com"
             error={errors.email}
             required
-            maxLength={254}
             disabled={loading}
           />
           <PasswordField

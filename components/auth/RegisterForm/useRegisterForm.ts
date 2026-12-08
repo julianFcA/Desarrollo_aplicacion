@@ -3,10 +3,6 @@
 import { useState, type FormEventHandler } from "react";
 
 import { useAuthSubmission } from "../useAuthSubmission";
-import {
-  validateRegisterFields,
-  type RegisterFieldErrors,
-} from "./registerValidation";
 
 export function useRegisterForm() {
   const [fullName, setFullName] = useState("");
@@ -14,7 +10,6 @@ export function useRegisterForm() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [errors, setErrors] = useState<RegisterFieldErrors>({});
   const {
     formError,
     loading,
@@ -25,40 +20,21 @@ export function useRegisterForm() {
 
   const handleFullNameChange = (value: string) => {
     setFullName(value);
-    setErrors((current) =>
-      current.fullName ? { ...current, fullName: undefined } : current
-    );
     clearFormError();
   };
 
   const handleEmailChange = (value: string) => {
     setEmail(value);
-    setErrors((current) =>
-      current.email ? { ...current, email: undefined } : current
-    );
     clearFormError();
   };
 
   const handlePasswordChange = (value: string) => {
     setPassword(value);
-    setErrors((current) => {
-      if (!current.password && !current.confirmPassword) return current;
-      return {
-        ...current,
-        password: undefined,
-        confirmPassword: undefined,
-      };
-    });
     clearFormError();
   };
 
   const handleConfirmPasswordChange = (value: string) => {
     setConfirmPassword(value);
-    setErrors((current) =>
-      current.confirmPassword
-        ? { ...current, confirmPassword: undefined }
-        : current
-    );
     clearFormError();
   };
 
@@ -74,27 +50,15 @@ export function useRegisterForm() {
 
     clearFormError();
 
-    const nextErrors = validateRegisterFields({
-      fullName,
-      email,
-      password,
-      confirmPassword,
-    });
-    setErrors(nextErrors);
+    if (password !== confirmPassword) {
+      showFormError("Las contraseñas no coinciden.");
+      return;
+    }
 
     if (!accepted) {
       showFormError(
         "Debes aceptar los Términos y Condiciones y la Política de Privacidad."
       );
-      return;
-    }
-
-    if (
-      nextErrors.fullName ||
-      nextErrors.email ||
-      nextErrors.password ||
-      nextErrors.confirmPassword
-    ) {
       return;
     }
 
@@ -111,7 +75,6 @@ export function useRegisterForm() {
     password,
     confirmPassword,
     accepted,
-    errors,
     formError,
     loading,
     handleFullNameChange,
