@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/cn";
+
 export interface NavBarProps {
   /** Contenido del extremo izquierdo: identidad (Landing) o búsqueda (app). */
   start: ReactNode;
@@ -9,6 +11,8 @@ export interface NavBarProps {
   navLabel?: string;
   /** Clases del `<nav>`; permite controlar la visibilidad responsive. */
   navClassName?: string;
+  /** Clases adicionales de la lista de navegación para ajustar su distribución. */
+  navListClassName?: string;
   /** Acciones a la derecha (botones, avatar…). */
   actions?: ReactNode;
   /** Barra de la app interna: ocupa todo el ancho, sin contenedor de página. */
@@ -37,6 +41,7 @@ export default function NavBar({
   children,
   navLabel,
   navClassName,
+  navListClassName,
   actions,
   fullWidth = false,
   className,
@@ -52,7 +57,9 @@ export default function NavBar({
 
         {children ? (
           <nav aria-label={navLabel} className={navClassName}>
-            <ul className="flex items-center gap-8">{children}</ul>
+            <ul className={cn("flex items-center gap-8", navListClassName)}>
+              {children}
+            </ul>
           </nav>
         ) : null}
 

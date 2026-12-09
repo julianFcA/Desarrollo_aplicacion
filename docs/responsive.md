@@ -33,6 +33,7 @@ Puntos de validación obligatorios: **390, 768, 1440** + intermedios **1024, 128
 
 ### 1. Navegación principal — D `126:5501` / T `355:4411` / M `389:6087`
 - **Desktop/Tablet**: logo (izq), 4 links centrados (Inicio activo con indicador `#f28c45`), 2 botones (Terciary "Iniciar Sesión" + Default "Registrarse") a la derecha. Alto total 96px, fondo blanco.
+- En el rango tablet, los espacios entre enlaces y acciones se reducen hasta `xl` para mantener todos los controles dentro del ancho disponible, sin overflow horizontal.
 - **Mobile**: **solo el logo** (enlaces y acceso ocultos en el diseño; sin hamburguesa — decisión aprobada). Padding-x 24.
 
 ### 2. Bienvenida (Hero) — D `126:5521` / T `355:4430` / M `389:6106`

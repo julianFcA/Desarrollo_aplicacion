@@ -47,8 +47,9 @@ export default function Navbar() {
       }
       navLabel="Navegación principal"
       navClassName="hidden md:block"
+      navListClassName="gap-4 xl:gap-8"
       actions={
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-3 xl:gap-6 md:flex">
           <Button type="terciary" label="Iniciar Sesión" href="/login" />
           <Button type="default" label="Registrarse" href="/register" />
         </div>

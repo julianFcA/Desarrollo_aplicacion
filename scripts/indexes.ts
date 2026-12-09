@@ -9,7 +9,7 @@
  * Para el resto de colecciones, un índice único con duplicados se omite (no se
  * toca ningún documento) y el conflicto se informa al final.
  */
-import clientPromise from "@/lib/mongodb";
+import { getMongoClient } from "@/lib/mongodb";
 import {
   ensureDocumentedIndexes,
   ensureProviderServiceIndexes,
@@ -80,14 +80,25 @@ async function main(): Promise<void> {
   }
 }
 
-main()
-  .then(async () => {
-    const client = await clientPromise;
-    await client.close();
-  })
-  .catch(async (error: unknown) => {
+async function run(): Promise<void> {
+  let client: Awaited<ReturnType<typeof getMongoClient>> | undefined;
+
+  try {
+    client = await getMongoClient();
+    await main();
+  } catch (error) {
     console.error("No se pudieron crear los índices:", error);
     process.exitCode = 1;
-    const client = await clientPromise;
-    await client.close();
-  });
+  } finally {
+    if (client) {
+      try {
+        await client.close();
+      } catch (error) {
+        console.error("No se pudo cerrar la conexión de MongoDB:", error);
+        process.exitCode = 1;
+      }
+    }
+  }
+}
+
+void run();
