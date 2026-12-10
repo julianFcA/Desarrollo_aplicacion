@@ -405,24 +405,27 @@ AppLayout + páginas privadas
 - `submit` solo acepta los endpoints de autenticación tipados, envía JSON por `POST`, muestra el mensaje `error` de la API cuando está disponible y usa un fallback si la respuesta no trae un mensaje legible. Un `useRef` bloquea envíos duplicados; durante errores HTTP o de conexión libera el estado de carga, y ante éxito navega a `/dashboard` y refresca la ruta.
 - El Context contiene estado transitorio de interfaz, no credenciales, usuario ni token. La sesión continúa viajando exclusivamente en la cookie HTTP-only que establece el servidor. `useAuthSubmission()` lanza un error claro si un consumidor se monta fuera de `AuthSubmissionProvider`.
 
-## 9. Imágenes (Cloudinary)
+## 9. Imágenes (Cloudinary y desarrollo local)
 
-Las fotos de mascotas viven en Cloudinary; MongoDB solo guarda la URL en `pets.photoUrl`. La subida se integra en `AddPetModal` y solo cubre mascotas (no proveedores, servicios ni galerías).
+En producción, las fotos de mascotas viven en Cloudinary; MongoDB solo guarda la URL en `pets.photoUrl`. En desarrollo, si falta la configuración de Cloudinary, se guardan en `public/uploads/pets/` y Git ignora esos archivos. La subida se integra en `AddPetModal` y solo cubre mascotas (no proveedores, servicios ni galerías).
 
 | Pieza | Responsabilidad |
 |---|---|
 | `lib/cloudinary.ts` | Capa server-only (`import "server-only"`). Lee `CLOUDINARY_URL`, configura el SDK una sola vez por proceso y calcula la firma de upload. Centraliza la carpeta `petcare/pets` |
-| `app/api/uploads/signature/route.ts` | `POST`: exige sesión con `requireUser()` y devuelve `cloudName`, `apiKey`, `timestamp`, `signature` y `folder` (`no-store`). Responde 503 si `CLOUDINARY_URL` no está configurada |
-| `lib/pet-image-upload.ts` | Cliente del navegador: valida el archivo (JPG/PNG/WebP, 5 MB), pide la firma y sube directo a `https://api.cloudinary.com/v1_1/<cloud>/image/upload` para devolver `secure_url` |
+| `app/api/uploads/signature/route.ts` | `POST`: exige sesión con `requireUser()` y devuelve `cloudName`, `apiKey`, `timestamp`, `signature` y `folder` (`no-store`). Si falta `CLOUDINARY_URL`, responde con `CLOUDINARY_NOT_CONFIGURED` |
+| `app/api/uploads/local/route.ts` | `POST` disponible únicamente en desarrollo: exige sesión, valida tipo real y tamaño del archivo, y guarda la imagen en `public/uploads/pets/` |
+| `lib/pet-image-validation.ts` | Reglas compartidas de tipo, tamaño máximo (5 MB) y validación de la firma binaria de JPG/PNG/WebP |
+| `lib/pet-image-upload.ts` | Cliente del navegador: sube directo a Cloudinary cuando está configurado; si falta en desarrollo, usa `/api/uploads/local` |
 
-**Flujo**: selector en `AddPetModal` → validación en cliente → `POST /api/uploads/signature` → upload firmado a Cloudinary → `secure_url` → `photoUrl` en `POST /api/pets` / `PATCH /api/pets/[id]` → MongoDB.
+**Flujo**: selector en `AddPetModal` → validación en cliente → `POST /api/uploads/signature` → upload firmado a Cloudinary o, solo en desarrollo sin credenciales, `POST /api/uploads/local` → `photoUrl` en `POST /api/pets` / `PATCH /api/pets/[id]` → MongoDB.
 
 - **Preview**: URL temporal con `URL.createObjectURL`, revocada al reemplazar la imagen, al limpiar el formulario y al desmontar el modal. Nunca se guarda la imagen ni su Base64.
 - **Crear**: si hay imagen se sube antes de crear; si no, se omite `photoUrl`. Si la subida falla, la mascota no se crea y el archivo queda listo para reintentar.
 - **Editar**: se muestra la `photoUrl` actual; sin imagen nueva no se envía el campo (se conserva la existente); con imagen nueva se envía la nueva URL. Los assets anteriores no se eliminan en esta etapa.
 
-- **Variable**: `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME` en `.env.local` (ignorado por `.gitignore` mediante `.env*`). Es una variable de servidor: no existe `NEXT_PUBLIC_` equivalente y nunca se envía al navegador.
+- **Variable**: `CLOUDINARY_URL=cloudinary://API_KEY:API_SECRET@CLOUD_NAME` en `.env.local` para producción o para usar Cloudinary en desarrollo (ignorado por `.gitignore` mediante `.env*`). En desarrollo local es opcional; sin ella se usa almacenamiento en `public/uploads/pets/`. Es una variable de servidor: no existe `NEXT_PUBLIC_` equivalente y nunca se envía al navegador.
 - **Credenciales**: el API Secret solo se usa en el servidor para firmar. Ni el secreto, ni `CLOUDINARY_URL`, ni la configuración completa del SDK se devuelven en JSON, se registran en logs o se incluyen en código versionado.
+- **Almacenamiento local**: solo para desarrollo. Las imágenes se sirven desde el origen de la aplicación y la carpeta está excluida de Git. La ruta local responde 404 fuera de desarrollo.
 - **Prohibido** en esta arquitectura: Base64, imágenes en MongoDB, imágenes en `localStorage` y cualquier credencial privada en el cliente.
 
 ## 10. API de catálogo de lectura

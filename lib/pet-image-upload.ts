@@ -3,32 +3,29 @@ import {
   apiClient,
   getHttpErrorDetails,
 } from "@/lib/http-client";
+import {
+  CLOUDINARY_NOT_CONFIGURED_CODE,
+  PET_IMAGE_ACCEPTED_TYPES,
+  validatePetImageFile,
+} from "@/lib/pet-image-validation";
+
+export {
+  PET_IMAGE_ACCEPTED_TYPES,
+  PET_IMAGE_MAX_BYTES,
+  PET_IMAGE_MAX_LABEL,
+  validatePetImageFile,
+} from "@/lib/pet-image-validation";
 
 /**
- * Subida de fotos de mascotas a Cloudinary desde el navegador.
+ * Subida de fotos de mascotas desde el navegador.
  *
- * El flujo es: `POST /api/uploads/signature` (firma en servidor) → upload
- * firmado directo a Cloudinary → `secure_url`. El archivo no pasa por la API
- * de mascotas ni por MongoDB, no se convierte a Base64 y no se guarda en
- * `localStorage`. El API Secret nunca llega al cliente: aquí solo se usan los
- * datos públicos de la firma.
+ * Usa una carga firmada a Cloudinary o, solo en desarrollo sin credenciales,
+ * el endpoint local. El archivo no se convierte a Base64 ni se guarda en
+ * MongoDB o `localStorage`.
  */
-
-/** Formatos aceptados por el selector (los que documenta la integración). */
-export const PET_IMAGE_ACCEPTED_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-] as const;
 
 /** Valor del atributo `accept` del `<input type="file">`. */
 export const PET_IMAGE_ACCEPT = PET_IMAGE_ACCEPTED_TYPES.join(",");
-
-/** Tamaño máximo por archivo: 5 MB (límite de cliente, no del servidor). */
-export const PET_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
-
-/** Texto del límite para la interfaz. */
-export const PET_IMAGE_MAX_LABEL = "5 MB";
 
 /** Respuesta de `POST /api/uploads/signature`. */
 interface UploadSignature {
@@ -45,35 +42,6 @@ export class PetImageUploadError extends Error {
     super(message);
     this.name = "PetImageUploadError";
   }
-}
-
-function isAcceptedType(file: File): boolean {
-  return (PET_IMAGE_ACCEPTED_TYPES as readonly string[]).includes(file.type);
-}
-
-/**
- * Validar el archivo antes de subirlo.
- * Devuelve el mensaje de error o `null` si el archivo es válido.
- *
- * Reglas: debe existir, ser JPG/PNG/WebP (por `type` del navegador) y no pasar
- * de `PET_IMAGE_MAX_BYTES`. No se aceptan archivos arbitrarios ni SVG/GIF.
- */
-export function validatePetImageFile(file: File | null | undefined): string | null {
-  if (!file) return "Selecciona una imagen.";
-
-  if (!isAcceptedType(file)) {
-    return "Formato no admitido. Usa una imagen JPG, PNG o WebP.";
-  }
-
-  if (file.size === 0) {
-    return "El archivo está vacío. Elige otra imagen.";
-  }
-
-  if (file.size > PET_IMAGE_MAX_BYTES) {
-    return `La imagen supera el límite de ${PET_IMAGE_MAX_LABEL}.`;
-  }
-
-  return null;
 }
 
 function readSignature(value: unknown): UploadSignature | null {
@@ -100,6 +68,30 @@ function readSignature(value: unknown): UploadSignature | null {
   };
 }
 
+function isCloudinaryNotConfigured(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "code" in value &&
+    value.code === CLOUDINARY_NOT_CONFIGURED_CODE
+  );
+}
+
+function readLocalUploadUrl(value: unknown): string | null {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("url" in value) ||
+    typeof value.url !== "string"
+  ) {
+    return null;
+  }
+
+  return /^\/uploads\/pets\/[0-9a-f-]{36}\.(?:jpg|png|webp)$/.test(value.url)
+    ? value.url
+    : null;
+}
+
 /** Mensaje de error devuelto por un endpoint propio (`{ error }`). */
 function readApiError(data: unknown, fallback: string): string {
   if (
@@ -114,7 +106,7 @@ function readApiError(data: unknown, fallback: string): string {
 }
 
 /** Pedir la firma de upload al endpoint autenticado existente. */
-async function requestSignature(): Promise<UploadSignature> {
+async function requestSignature(): Promise<UploadSignature | null> {
   let data: unknown;
 
   try {
@@ -125,7 +117,16 @@ async function requestSignature(): Promise<UploadSignature> {
     );
     data = response.data;
   } catch (error) {
-    const { data: errorData } = getHttpErrorDetails(error);
+    const { status, data: errorData } = getHttpErrorDetails(error);
+
+    if (
+      process.env.NODE_ENV === "development" &&
+      status === 503 &&
+      isCloudinaryNotConfigured(errorData)
+    ) {
+      return null;
+    }
+
     const fallback =
       axios.isAxiosError(error) && error.response
         ? "No pudimos preparar la subida de la imagen. Inténtalo de nuevo."
@@ -147,20 +148,54 @@ async function requestSignature(): Promise<UploadSignature> {
   return signature;
 }
 
+async function uploadPetImageLocally(file: File): Promise<string> {
+  const body = new FormData();
+  body.append("file", file);
+
+  let data: unknown;
+
+  try {
+    const response = await apiClient.post<unknown>("/api/uploads/local", body);
+    data = response.data;
+  } catch (error) {
+    const { data: errorData } = getHttpErrorDetails(error);
+
+    throw new PetImageUploadError(
+      readApiError(
+        errorData,
+        "No pudimos guardar la imagen localmente. Inténtalo de nuevo."
+      )
+    );
+  }
+
+  const url = readLocalUploadUrl(data);
+
+  if (!url) {
+    throw new PetImageUploadError(
+      "No pudimos guardar la imagen localmente. Inténtalo de nuevo."
+    );
+  }
+
+  return url;
+}
+
 /**
- * Subir una foto de mascota a Cloudinary y devolver su `secure_url`.
+ * Subir una foto de mascota y devolver su URL.
  *
  * La firma se solicita al endpoint existente y el archivo se envía directo a
- * Cloudinary con los parámetros firmados (`timestamp` y `folder`). Si algo
- * falla se lanza `PetImageUploadError` con un mensaje listo para mostrar.
+ * Cloudinary con los parámetros firmados (`timestamp` y `folder`). En
+ * desarrollo, si Cloudinary no está configurado, utiliza el endpoint local.
  */
 export async function uploadPetImage(file: File): Promise<string> {
   const validationError = validatePetImageFile(file);
 
   if (validationError) throw new PetImageUploadError(validationError);
 
-  const { cloudName, apiKey, timestamp, signature, folder } =
-    await requestSignature();
+  const uploadSignature = await requestSignature();
+
+  if (!uploadSignature) return uploadPetImageLocally(file);
+
+  const { cloudName, apiKey, timestamp, signature, folder } = uploadSignature;
 
   const body = new FormData();
   body.append("file", file);

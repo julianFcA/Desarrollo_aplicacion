@@ -432,7 +432,7 @@
         "tags": ["Cargas"],
         "summary": "Obtener firma para subir una imagen de mascota",
         "operationId": "getPetImageUploadSignature",
-        "description": "Devuelve parámetros para una carga firmada directa a Cloudinary. El API Secret y `CLOUDINARY_URL` nunca se exponen.",
+        "description": "Devuelve parámetros para una carga firmada directa a Cloudinary. El API Secret y `CLOUDINARY_URL` nunca se exponen. Si la configuración falta en desarrollo, responde con `CLOUDINARY_NOT_CONFIGURED` y el cliente usa `/api/uploads/local`.",
         "security": [{ "sessionCookie": [] }],
         "responses": {
           "200": {
@@ -451,7 +451,66 @@
             }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "503": { "$ref": "#/components/responses/Unavailable" },
+          "503": {
+            "description": "Cloudinary no está configurado. En desarrollo, el cliente puede usar la carga local.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["error", "code"],
+                  "properties": {
+                    "error": { "type": "string" },
+                    "code": { "const": "CLOUDINARY_NOT_CONFIGURED" }
+                  }
+                }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/uploads/local": {
+      "post": {
+        "tags": ["Cargas"],
+        "summary": "Guardar una imagen local de mascota (solo desarrollo)",
+        "operationId": "uploadPetImageLocally",
+        "description": "Disponible únicamente en desarrollo y solo cuando Cloudinary no está configurado. Exige sesión, admite JPG/PNG/WebP hasta 5 MB y devuelve una URL local.",
+        "security": [{ "sessionCookie": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Imagen guardada localmente.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LocalPetImageUpload" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "413": {
+            "description": "La imagen supera el límite de 5 MB.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
           "500": { "$ref": "#/components/responses/ServerError" }
         }
       }
@@ -769,6 +828,16 @@
           "timestamp": { "type": "integer" },
           "signature": { "type": "string" },
           "folder": { "type": "string", "example": "petcare/pets" }
+        }
+      },
+      "LocalPetImageUpload": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "pattern": "^/uploads/pets/[0-9a-f-]{36}\\.(jpg|png|webp)$"
+          }
         }
       }
     }

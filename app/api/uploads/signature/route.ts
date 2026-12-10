@@ -5,6 +5,7 @@ import {
   CloudinaryConfigError,
   createPetImageUploadSignature,
 } from "@/lib/cloudinary";
+import { CLOUDINARY_NOT_CONFIGURED_CODE } from "@/lib/pet-image-validation";
 
 /**
  * `POST /api/uploads/signature`
@@ -36,7 +37,10 @@ export async function POST() {
       console.error("POST /api/uploads/signature: CLOUDINARY_URL no configurada.");
 
       return NextResponse.json(
-        { error: "La carga de imágenes no está disponible." },
+        {
+          error: "La carga de imágenes no está disponible.",
+          code: CLOUDINARY_NOT_CONFIGURED_CODE,
+        },
         { status: 503 }
       );
     }
